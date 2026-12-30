@@ -5,7 +5,7 @@
 Wafi-React takes security seriously. If you discover a security vulnerability, **please report it privately** via:
 
 > **GitHub Private Vulnerability Reporting**  
-> https://github.com/wafi-react/wafi-react/security/advisories/new
+> https://github.com/0xk4rim-Wafi-React/wafi-react/security/advisories/new
 
 This is the **primary and preferred channel**. It ensures:
 - Direct notification to the security team
