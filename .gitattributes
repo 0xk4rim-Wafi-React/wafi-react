@@ -1,0 +1,46 @@
+* text=auto eol=lf
+
+# Images & fonts - binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+
+# SVG - text (vector, diffable)
+*.svg text eol=lf
+
+# Archives - binary
+*.zip binary
+*.tar binary
+*.gz binary
+*.tgz binary
+*.rar binary
+
+# Lockfiles - text
+pnpm-lock.yaml text eol=lf
+package.json text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.toml text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+
+# Source - text
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.css text eol=lf
+*.scss text eol=lf
+*.html text eol=lf
+
+# Config - text
+*.config.js text eol=lf
+*.config.ts text eol=lf
+*.rc.json text eol=lf
+*.rc.js text eol=lf
+*.rc.ts text eol=lf
