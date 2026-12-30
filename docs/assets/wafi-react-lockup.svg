@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="104" viewBox="0 0 300 104">
+<title>Wafi-React</title>
+<style>.t{font-family:Inter,Arial,sans-serif}.m{font-family:"JetBrains Mono","Courier New",monospace}</style><path d="M 0 -38 L 34 -23 L 34 3 C 34 25 18 42 0 52 C -18 42 -34 25 -34 3 L -34 -23 Z" transform="translate(48,52) scale(0.72)" fill="none" stroke="#0f0f1a" stroke-width="2.4" stroke-linejoin="round"/><path d="M 0 -38 L 34 -23 L 34 3 C 34 25 18 42 0 52 C -18 42 -34 25 -34 3 L -34 -23 Z" transform="translate(48,52) scale(0.5832)" fill="none" stroke="#00d4aa" stroke-width="2.4" stroke-linejoin="round"/><path d="M 0 -38 L 34 -23 L 34 3 C 34 25 18 42 0 52 C -18 42 -34 25 -34 3 L -34 -23 Z" transform="translate(48,52) scale(0.44639999999999996)" fill="none" stroke="#3742fa" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="104" y="49" class="t" font-size="32" font-weight="700" letter-spacing=".64" fill="#0f0f1a">Wafi</text>
+<text x="104" y="76" class="t" font-size="24" fill="#666688">React</text></svg>
