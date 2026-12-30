@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "forceConsistentCasingInFileNames": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "isolatedModules": true,
+    "allowSyntheticDefaultImports": true,
+    "baseUrl": ".",
+    "paths": {
+      "@wafi/core": ["packages/core/src"],
+      "@wafi/sdk": ["packages/sdk/src"],
+      "@wafi/api": ["packages/api/src"],
+      "@wafi/cli": ["packages/cli/src"],
+      "@wafi/edge": ["packages/edge/src"],
+      "@wafi/console": ["apps/console/src"]
+    }
+  }
+}

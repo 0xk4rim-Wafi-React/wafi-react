@@ -1,0 +1,28 @@
+{
+  "name": "wafi-react",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Wafi-React - Declarative DNS firewall with survival allowlist, signed manifests, and zero-downtime deployment",
+  "scripts": {
+    "build": "pnpm --filter='*' run build",
+    "dev": "pnpm --filter='*' run dev",
+    "lint": "pnpm --filter='*' run lint",
+    "typecheck": "pnpm --filter='*' run typecheck",
+    "test": "pnpm --filter='*' run test",
+    "db:generate": "pnpm --filter=wafi-react-api run db:generate",
+    "db:push": "pnpm --filter=wafi-react-api run db:push",
+    "db:studio": "pnpm --filter=wafi-react-api run db:studio"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "eslint": "^8.56.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.0"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "packageManager": "pnpm@9.0.0",
+  "license": "UNLICENSED"
+}
