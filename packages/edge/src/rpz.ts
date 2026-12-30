@@ -114,7 +114,7 @@ export function generateRPZZones(manifest: ManifestPayload): RPZZone[] {
       }
 
       zones.get(config.RPZ_ZONES)!.push({
-        name: `${domain}.rpz.`,
+        name: domain,
         type: 'CNAME',
         value: rule.action === 'nxdomain' ? '.' : 'drop.invalid.',
         ttl: 300,
