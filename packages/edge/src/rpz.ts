@@ -5,6 +5,7 @@ import { config } from './config'
 import * as fs from 'fs'
 import * as path from 'path'
 import { jwtVerify } from 'jose'
+import { createHash } from 'node:crypto'
 
 type ManifestPayload = {
   revisionId: string
@@ -14,6 +15,11 @@ type ManifestPayload = {
   issuedAt: string
   expiresAt: string
   nonce: string
+  rules: Array<{
+    type: string
+    value: string
+    action: 'nxdomain' | 'drop' | 'challenge' | 'lockdown'
+  }>
 }
 
 interface RPZRecord {
@@ -89,14 +95,16 @@ async function syncRPZ(): Promise<void> {
   console.log(`✅ RPZ sync complete: ${zones.length} zones, ${zones.reduce((sum, z) => sum + z.records.length, 0)} records`)
 }
 
-function hashManifest(manifest: any): string {
-  return JSON.stringify(manifest.rules).length.toString() // Simplified
+export function hashManifest(manifest: ManifestPayload): string {
+  return createHash('sha256').update(JSON.stringify(manifest.rules)).digest('hex')
 }
 
-function generateRPZZones(manifest: any): RPZZone[] {
+export function generateRPZZones(manifest: ManifestPayload): RPZZone[] {
   const zones: Map<string, RPZRecord[]> = new Map()
 
   for (const rule of manifest.rules) {
+    // NOTE: 'challenge' and 'lockdown' actions are not yet translated to RPZ.
+    //       They currently result in no enforcement at the edge.
     if (rule.action === 'nxdomain' || rule.action === 'drop') {
       // Extract domain from rule value
       const domain = rule.value.replace(/^\*?\./, '') // Remove leading *.
