@@ -1,8 +1,10 @@
 // wafi-console - Auth hook
-// Simplified auth for demo - in production, use OIDC + token refresh.
+// Email/password login against the API, JWT kept in localStorage.
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
-import type { User, UserRole } from '@wafi/core'
+import type { User } from '@wafi/core'
+
+const TOKEN_KEY = 'wafi_token'
 
 interface AuthContextType {
   user: User | null
@@ -18,42 +20,54 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Check for existing session
-    const token = localStorage.getItem('wafi_token')
-    if (token) {
-      // In production, validate token with API
-      setUser({
-        id: 'user_1',
-        tenantId: 'tenant_1',
-        email: 'admin@wafi.local',
-        name: 'Admin User',
-        role: 'admin',
-        webauthnCredentials: [],
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      } as any)
+    const token = localStorage.getItem(TOKEN_KEY)
+    if (!token) {
+      setLoading(false)
+      return
     }
-    setLoading(false)
+
+    let cancelled = false
+    fetch('/api/v1/auth/me', { headers: { Authorization: `Bearer ${token}` } })
+      .then(async (response) => {
+        if (response.status === 401) {
+          localStorage.removeItem(TOKEN_KEY)
+          return null
+        }
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
+        const data = await response.json()
+        return data.user as User
+      })
+      .then((current) => {
+        if (!cancelled && current) setUser(current)
+      })
+      .catch(() => {
+        // API unreachable: keep the token, stay logged out for now.
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   const login = async (email: string, password: string) => {
-    // In production, call API
-    const mockUser = {
-      id: 'user_1',
-      tenantId: 'tenant_1',
-      email,
-      name: email.split('@')[0] || email,
-      role: 'admin',
-      webauthnCredentials: [],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    } as any
-    localStorage.setItem('wafi_token', 'mock_token')
-    setUser(mockUser)
+    const response = await fetch('/api/v1/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    })
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok) {
+      throw new Error(typeof data.error === 'string' ? data.error : `HTTP ${response.status}`)
+    }
+    localStorage.setItem(TOKEN_KEY, data.token)
+    setUser(data.user as User)
   }
 
   const logout = () => {
-    localStorage.removeItem('wafi_token')
+    localStorage.removeItem(TOKEN_KEY)
     setUser(null)
   }
 

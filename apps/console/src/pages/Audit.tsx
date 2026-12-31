@@ -64,9 +64,15 @@ export function Audit() {
 
   return (
     <div className="audit-page">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold">Audit Log</h1>
-        <p className="text-secondary mt-1">All administrative actions</p>
+      <header className="page-hero">
+        <div>
+          <p className="eyebrow">Compliance</p>
+          <h1 className="page-title">Audit Log</h1>
+          <p className="page-sub">Every administrative action, actor and revision, in order.</p>
+        </div>
+        <div className="hero-chips">
+          <span className="chip">Immutable trail</span>
+        </div>
       </header>
 
       <div className="bg-secondary rounded border overflow-hidden">
