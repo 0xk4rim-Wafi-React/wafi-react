@@ -33,7 +33,7 @@
 <p align="center">
   <strong>Declarative DNS firewall with survival allowlist, signed JWS manifests &amp; zero-downtime deployment.</strong>
   <br>
-  <em>Iron Dome</em> Blue Teaming — Perimetric DNS blocking (RPZ), egress IP &amp; edge enforcement, DoH/DoT anti-bypass, dry-run + human validation + TTL-bound rollback.
+  <em>Iron Dome</em> Blue Teaming - Perimetric DNS blocking (RPZ), egress IP &amp; edge enforcement, DoH/DoT anti-bypass, dry-run + human validation + TTL-bound rollback.
 </p>
 
 ---
@@ -46,32 +46,32 @@
 | **Architecture** | 4-layer defense-in-depth (RPZ → Egress IP → Edge → Policy Engine) |
 | **Deployment** | TTL-bound, signed manifests (JWS), canary → active → auto-rollback |
 | **Rollback** | WebAuthn + typed keyword `ROLLBACK` (instant, N-1) |
-| **Survival Allowlist** | DNS, NTP, Monitoring, Payment, Control, Infra — never blocked |
+| **Survival Allowlist** | DNS, NTP, Monitoring, Payment, Control, Infra - never blocked |
 | **Multi-target** | RPZ zone, nftables, Cloudflare Worker, NGINX config |
 | **Stack** | Node 20+, TypeScript, Fastify, React, PostgreSQL, pnpm workspace |
 
 ---
 
-## 🏗️ Architecture — Iron Dome (4 Layers)
+## 🏗️ Architecture - Iron Dome (4 Layers)
 
 ![Iron Dome Architecture](docs/diagrams/01-high-level-architecture.svg)
 
 | Layer | Responsibility | Technology | Key Feature |
 |-------|----------------|------------|-------------|
-| **1. DNS RPZ** | Response Policy Zones — malicious domain blocking (NXDOMAIN), survival allowlist enforcement | BIND / Knot / Unbound | `CNAME .` for NXDOMAIN, `CNAME drop.invalid.` for drop |
-| **2. Egress IP** | CIDR / GeoIP / nftables — malicious IP ranges, countries, cloud provider blocks | Linux nftables | Kernel-level egress filtering |
+| **1. DNS RPZ** | Response Policy Zones - malicious domain blocking (NXDOMAIN), survival allowlist enforcement | BIND / Knot / Unbound | `CNAME .` for NXDOMAIN, `CNAME drop.invalid.` for drop |
+| **2. Egress IP** | CIDR / GeoIP / nftables - malicious IP ranges, countries, cloud provider blocks | Linux nftables | Kernel-level egress filtering |
 | **3. Edge** | Challenge / Lockdown modes, DoH (443) / DoT (853) blocking, JS challenge page | Cloudflare Worker / NGINX / custom | Anti-bypass encrypted DNS |
-| **4. Policy Engine** | Source of truth — predefined perimeters, multi-target compilation, signed manifests | Fastify API + PostgreSQL | Deterministic IR → 4 artifacts |
+| **4. Policy Engine** | Source of truth - predefined perimeters, multi-target compilation, signed manifests | Fastify API + PostgreSQL | Deterministic IR → 4 artifacts |
 
 **Key guarantees:**
-- ✅ **Survival allowlist** enforced at Layer 1 — critical infra never blocked
-- ✅ **TTL-bound deployments** — auto-rollback on expiry
-- ✅ **Signed manifests (JWS Ed25519)** — agents verify `/well-known/jwks.json` before applying
-- ✅ **Instant rollback** — WebAuthn + typed keyword `ROLLBACK` → revert to N-1 in seconds
+- ✅ **Survival allowlist** enforced at Layer 1 - critical infra never blocked
+- ✅ **TTL-bound deployments** - auto-rollback on expiry
+- ✅ **Signed manifests (JWS Ed25519)** - agents verify `/well-known/jwks.json` before applying
+- ✅ **Instant rollback** - WebAuthn + typed keyword `ROLLBACK` → revert to N-1 in seconds
 
 ---
 
-## ⚙️ Workflow Opérationnel — Zero-Downtime Pipeline
+## ⚙️ Workflow Opérationnel - Zero-Downtime Pipeline
 
 ![Deployment Pipeline](docs/diagrams/02-deployment-pipeline.svg)
 
@@ -89,7 +89,7 @@ stateDiagram-v2
 
 | Étape | Description | Garde | Artefact |
 |-------|-------------|-------|----------|
-| **DRAFT** | Édition politique (YAML/JSON/Console UI) | — | Policy draft |
+| **DRAFT** | Édition politique (YAML/JSON/Console UI) | - | Policy draft |
 | **PLAN_FIGE** | Compilation + diff + validation auto (survival allowlist, TTL, scopes/rules cohérence) | Auto-validation | Signed manifest (JWS) |
 | **CANARY** | Déploiement canary (% trafic), métriques temps réel 1Hz, TTL countdown | Metrics OK | Manifest + metrics |
 | **ACTIVE** | Approbateur promeut → enforcement global | Approver required | Active revision |
@@ -103,7 +103,7 @@ stateDiagram-v2
 
 ![Perimetric Policies](docs/diagrams/03-perimetric-policies.svg)
 
-Une **policy unique** se compile en **artefacts par périmètre** — chaque périmètre a ses règles, son scope, son déploiement :
+Une **policy unique** se compile en **artefacts par périmètre** - chaque périmètre a ses règles, son scope, son déploiement :
 
 | Périmètre | Type | Règles typiques | Cible de déploiement |
 |-----------|------|-----------------|---------------------|
@@ -115,16 +115,16 @@ Une **policy unique** se compile en **artefacts par périmètre** — chaque pé
 ![Survival Allowlist](docs/diagrams/05-survival-allowlist.svg)
 
 **6 types critiques** (jamais bloqués) :
-- 🌐 **DNS** — résolveurs, racines
-- ⏰ **NTP** — synchronisation temps
-- 📊 **MONITORING** — métriques, logs, health
-- 💳 **PAYMENT** — facturation, transactions
-- 🎛️ **CONTROL** — API, management
-- ☁️ **INFRA** — cloud, DNS, VPN
+- 🌐 **DNS** - résolveurs, racines
+- ⏰ **NTP** - synchronisation temps
+- 📊 **MONITORING** - métriques, logs, health
+- 💳 **PAYMENT** - facturation, transactions
+- 🎛️ **CONTROL** - API, management
+- ☁️ **INFRA** - cloud, DNS, VPN
 
 ---
 
-## 🔄 Compilation Multi-Cibles — Fanout & Sync
+## 🔄 Compilation Multi-Cibles - Fanout & Sync
 
 ![Fanout Sync](docs/diagrams/04-fanout-sync.svg)
 
@@ -137,7 +137,7 @@ Une **source unique** (Policy + Allowlist + Scopes + Rules) → **4 artefacts si
 | **Cloudflare Worker** | JS + `wrangler.toml` + `manifest.json` | Edge DoH/DoT block + JS challenge | DoH/DoT agent |
 | **NGINX config** | `map` blocks + `stream` | TLS termination + RPZ mirror | TLS agent |
 
-Chaque artefact porte un **hash déterministe (SHA-256)** et un **manifest JWS signé** — vérification d'intégrité avant application.
+Chaque artefact porte un **hash déterministe (SHA-256)** et un **manifest JWS signé** - vérification d'intégrité avant application.
 
 ---
 
@@ -177,11 +177,11 @@ wafi-react/
 ├── apps/
 │   └── console/          # React admin console (Dashboard, Policies, Deploy Cockpit, Allowlist, Audit)
 ├── packages/
-│   ├── core/             # @wafi/core — Types, validation, hashing, diff, manifest signing
-│   ├── sdk/              # @wafi/sdk — Client SDK (manifest fetch, metrics push, JWS verify)
-│   ├── api/              # @wafi/api — Fastify REST API (policies, revisions, allowlist, audit, JWKS)
-│   ├── cli/              # @wafi/cli — wafi-ctl CLI (plan, deploy, rollback, status, keys)
-│   └── edge/             # @wafi/edge — Edge agent (RPZ sync, DoH/DoT, Edge challenge, metrics, health)
+│   ├── core/             # @wafi/core - Types, validation, hashing, diff, manifest signing
+│   ├── sdk/              # @wafi/sdk - Client SDK (manifest fetch, metrics push, JWS verify)
+│   ├── api/              # @wafi/api - Fastify REST API (policies, revisions, allowlist, audit, JWKS)
+│   ├── cli/              # @wafi/cli - wafi-ctl CLI (plan, deploy, rollback, status, keys)
+│   └── edge/             # @wafi/edge - Edge agent (RPZ sync, DoH/DoT, Edge challenge, metrics, health)
 ├── docs/
 │   ├── assets/           # Logo, badges
 │   └── diagrams/         # Theme-agnostic architecture diagrams (01-06-*.svg)
@@ -219,18 +219,18 @@ wafi-react/
 See [SECURITY.md](SECURITY.md) for responsible disclosure policy.
 
 **Security highlights:**
-- Signed manifests (JWS Ed25519) — agents verify via JWKS
-- WebAuthn rollback — double confirmation (hardware credential + typed keyword)
-- Survival allowlist — critical infra domains never blocked
-- RBAC — `viewer` \| `operator` \| `approver` \| `admin`
-- Immutable audit log — all state-changing actions recorded
-- Key rotation — 24h grace period, automatic JWKS update
+- Signed manifests (JWS Ed25519) - agents verify via JWKS
+- WebAuthn rollback - double confirmation (hardware credential + typed keyword)
+- Survival allowlist - critical infra domains never blocked
+- RBAC - `viewer` \| `operator` \| `approver` \| `admin`
+- Immutable audit log - all state-changing actions recorded
+- Key rotation - 24h grace period, automatic JWKS update
 
 ---
 
 ## 📄 License
 
-Proprietary — see [LICENSE](LICENSE).
+Proprietary - see [LICENSE](LICENSE).
 
 ---
 
