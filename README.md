@@ -6,38 +6,38 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/0xk4rim-Wafi-React/wafi-react/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/0xk4rim-Wafi-React/wafi-react/ci.yml?branch=main&label=CI&logo=githubactions&style=flat-square" alt="CI Status"></a>
-  <a href="https://github.com/0xk4rim-Wafi-React/wafi-react/blob/main/LICENSE"><img src="https://img.shields.io/github/license/0xk4rim-Wafi-React/wafi-react?style=flat-square&color=2ea44f" alt="License"></a>
-  <a href="https://github.com/0xk4rim-Wafi-React/wafi-react/releases"><img src="https://img.shields.io/github/v/release/0xk4rim-Wafi-React/wafi-react?include_prereleases&style=flat-square&label=release&logo=github" alt="Release"></a>
-  <a href="https://github.com/0xk4rim-Wafi-React/wafi-react/commits/main"><img src="https://img.shields.io/github/last-commit/0xk4rim-Wafi-React/wafi-react?style=flat-square&logo=git" alt="Last Commit"></a>
-  <a href="https://github.com/0xk4rim-Wafi-React/wafi-react/issues"><img src="https://img.shields.io/github/issues/0xk4rim-Wafi-React/wafi-react?style=flat-square&logo=github" alt="Issues"></a>
-  <a href="https://github.com/0xk4rim-Wafi-React/wafi-react/pulls"><img src="https://img.shields.io/github/issues-pr/0xk4rim-Wafi-React/wafi-react?style=flat-square&logo=github" alt="Pull Requests"></a>
-  <a href="https://github.com/0xk4rim-Wafi-React/wafi-react/stargazers"><img src="https://img.shields.io/github/stars/0xk4rim-Wafi-React/wafi-react?style=flat-square&logo=github" alt="Stars"></a>
-  <a href="https://github.com/0xk4rim-Wafi-React/wafi-react/network/members"><img src="https://img.shields.io/github/forks/0xk4rim-Wafi-React/wafi-react?style=flat-square&logo=github" alt="Forks"></a>
+  <img src="https://img.shields.io/github/actions/workflow/status/0xk4rim-Wafi-React/wafi-react/ci.yml?branch=main&label=CI&logo=githubactions&style=flat-square" alt="CI Status">
+  <img src="https://img.shields.io/github/license/0xk4rim-Wafi-React/wafi-react?style=flat-square&color=2ea44f" alt="License">
+  <img src="https://img.shields.io/github/v/release/0xk4rim-Wafi-React/wafi-react?include_prereleases&style=flat-square&label=release&logo=github" alt="Release">
+  <img src="https://img.shields.io/github/last-commit/0xk4rim-Wafi-React/wafi-react?style=flat-square&logo=git" alt="Last Commit">
+  <img src="https://img.shields.io/github/issues/0xk4rim-Wafi-React/wafi-react?style=flat-square&logo=github" alt="Issues">
+  <img src="https://img.shields.io/github/issues-pr/0xk4rim-Wafi-React/wafi-react?style=flat-square&logo=github" alt="Pull Requests">
+  <img src="https://img.shields.io/github/stars/0xk4rim-Wafi-React/wafi-react?style=flat-square&logo=github" alt="Stars">
+  <img src="https://img.shields.io/github/forks/0xk4rim-Wafi-React/wafi-react?style=flat-square&logo=github" alt="Forks">
   <br>
-  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js" alt="Node.js"></a>
-  <a href="https://pnpm.io/"><img src="https://img.shields.io/badge/pnpm-%3E%3D9-f69220?style=flat-square&logo=pnpm" alt="pnpm"></a>
-  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/typescript-5.5-3178c6?style=flat-square&logo=typescript" alt="TypeScript"></a>
-  <a href="https://fastify.io/"><img src="https://img.shields.io/badge/fastify-4.x-000000?style=flat-square&logo=fastify" alt="Fastify"></a>
-  <a href="https://react.dev/"><img src="https://img.shields.io/badge/react-18-61dafb?style=flat-square&logo=react" alt="React"></a>
-  <a href="https://vitest.dev/"><img src="https://img.shields.io/badge/tested%20with-vitest-6e9c13?style=flat-square&logo=vitest" alt="Vitest"></a>
-  <a href="https://zod.dev/"><img src="https://img.shields.io/badge/validated%20with-zod-3e67b1?style=flat-square&logo=zod" alt="Zod"></a>
+  <img src="https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js" alt="Node.js">
+  <img src="https://img.shields.io/badge/pnpm-%3E%3D9-f69220?style=flat-square&logo=pnpm" alt="pnpm">
+  <img src="https://img.shields.io/badge/typescript-5.5-3178c6?style=flat-square&logo=typescript" alt="TypeScript">
+  <img src="https://img.shields.io/badge/fastify-4.x-000000?style=flat-square&logo=fastify" alt="Fastify">
+  <img src="https://img.shields.io/badge/react-18-61dafb?style=flat-square&logo=react" alt="React">
+  <img src="https://img.shields.io/badge/tested%20with-vitest-6e9c13?style=flat-square&logo=vitest" alt="Vitest">
+  <img src="https://img.shields.io/badge/validated%20with-zod-3e67b1?style=flat-square&logo=zod" alt="Zod">
   <br>
-  <a href="https://github.com/0xk4rim-Wafi-React/wafi-react/security/policy"><img src="https://img.shields.io/badge/security-policy-ff4444?style=flat-square&logo=github" alt="Security Policy"></a>
-  <a href="https://github.com/0xk4rim-Wafi-React/wafi-react/blob/main/CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square&logo=github" alt="PRs Welcome"></a>
-  <a href="https://github.com/0xk4rim-Wafi-React/wafi-react/discussions"><img src="https://img.shields.io/badge/discussions-open-blue?style=flat-square&logo=github" alt="Discussions"></a>
-  <img src="docs/assets/wafi-react-blue-teaming-logo-transparent.png" alt="Blue Teaming" width="120">
-  <a href="https://fastify.io/"><img src="https://img.shields.io/badge/fastify-4.x-000000?style=flat-square&logo=fastify" alt="Fastify"></a>
-  <a href="https://react.dev/"><img src="https://img.shields.io/badge/react-18-61dafb?style=flat-square&logo=react" alt="React"></a>
-  <a href="https://vitest.dev/"><img src="https://img.shields.io/badge/tested%20with-vitest-6e9c13?style=flat-square&logo=vitest" alt="Vitest"></a>
-  <a href="https://zod.dev/"><img src="https://img.shields.io/badge/validated%20with-zod-3e67b1?style=flat-square&logo=zod" alt="Zod"></a>
+  <img src="https://img.shields.io/badge/security-policy-ff4444?style=flat-square&logo=github" alt="Security Policy">
+  <img src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square&logo=github" alt="PRs Welcome">
+  <img src="https://img.shields.io/badge/discussions-open-blue?style=flat-square&logo=github" alt="Discussions">
   <br>
-  <a href="https://github.com/0xk4rim-Wafi-React/wafi-react/security/policy"><img src="https://img.shields.io/badge/security-policy-ff4444?style=flat-square&logo=github" alt="Security Policy"></a>
-  <a href="https://github.com/0xk4rim-Wafi-React/wafi-react/blob/main/CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square&logo=github" alt="PRs Welcome"></a>
-  <a href="https://github.com/0xk4rim-Wafi-React/wafi-react/discussions"><img src="https://img.shields.io/badge/discussions-open-blue?style=flat-square&logo=github" alt="Discussions"></a>
+  <img src="https://img.shields.io/badge/fastify-4.x-000000?style=flat-square&logo=fastify" alt="Fastify">
+  <img src="https://img.shields.io/badge/react-18-61dafb?style=flat-square&logo=react" alt="React">
+  <img src="https://img.shields.io/badge/tested%20with-vitest-6e9c13?style=flat-square&logo=vitest" alt="Vitest">
+  <img src="https://img.shields.io/badge/validated%20with-zod-3e67b1?style=flat-square&logo=zod" alt="Zod">
+  <br>
+  <img src="https://img.shields.io/badge/security-policy-ff4444?style=flat-square&logo=github" alt="Security Policy">
+  <img src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square&logo=github" alt="PRs Welcome">
+  <img src="https://img.shields.io/badge/discussions-open-blue?style=flat-square&logo=github" alt="Discussions">
 </p>
 
-<h1 align="center">Wafi-React</h1>
+<h1 align="center">Wafi-React <img src="docs/assets/wafi-react-blue-teaming-logo-transparent.png" alt="Blue Teaming" width="100" align="right"></h1>
 
 <p align="center">
   <strong>Declarative DNS firewall with survival allowlist, signed JWS manifests &amp; zero-downtime deployment.</strong>
