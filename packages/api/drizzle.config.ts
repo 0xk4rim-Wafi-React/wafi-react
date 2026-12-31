@@ -1,6 +1,7 @@
 // wafi-react-api - Drizzle Kit configuration
-// Requires DATABASE_URL in the environment (see repo root .env).
+// Loads packages/api/.env (dotenv default) then reads DATABASE_URL.
 
+import 'dotenv/config'
 import { defineConfig } from 'drizzle-kit'
 
 export default defineConfig({
