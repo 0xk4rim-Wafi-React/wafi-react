@@ -41,7 +41,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.api
-    command: ["sh", "-c", "cd packages/api && pnpm db:push && pnpm db:seed && cd /app && exec node packages/api/dist/index.js"]
+    command: ["sh", "-c", "cd packages/api && pnpm db:push && pnpm db:seed && exec pnpm exec tsx src/index.ts"]
     environment: *api-environment
     depends_on:
       db:

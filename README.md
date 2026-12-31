@@ -236,7 +236,7 @@ pnpm bootstrap
 pnpm start
 ```
 
-`pnpm bootstrap` installe les dépendances, génère `packages/api/.env`, démarre PostgreSQL via Docker si disponible, applique le schéma et seed la démo. `pnpm start` lance l'API et la console ensemble, attend les health checks et ouvre le navigateur.
+`pnpm bootstrap` installe les dépendances, compile le workspace, génère `packages/api/.env`, démarre PostgreSQL via Docker si disponible, applique le schéma et seed la démo. `pnpm start` lance l'API et la console ensemble, attend les health checks et ouvre le navigateur.
 
 Options utiles :
 
@@ -244,6 +244,7 @@ Options utiles :
 pnpm bootstrap --db-url postgresql://user:pass@host:5432/db
 pnpm bootstrap --no-docker
 pnpm bootstrap --no-seed
+pnpm bootstrap --no-build
 pnpm bootstrap --reset-env
 pnpm start --edge
 pnpm start --api-only

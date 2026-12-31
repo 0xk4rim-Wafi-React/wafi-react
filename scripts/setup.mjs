@@ -26,6 +26,7 @@ Options:
   --db-url <url>    override DATABASE_URL
   --no-docker       never start Docker
   --no-install      skip pnpm install
+  --no-build        skip the workspace build
   --no-seed         skip the demo seed
   --reset-env       regenerate packages/api/.env
   --edge            print the edge agent command
@@ -38,7 +39,7 @@ const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
 const envFile = resolve(root, 'packages/api/.env')
 const envExample = resolve(root, 'packages/api/.env.example')
 let stepNumber = 0
-const steps = 7
+const steps = 8
 
 function title(message) {
   stepNumber += 1
@@ -166,6 +167,14 @@ if (flag('--no-install')) {
 } else {
   run(pnpm, ['install', '--frozen-lockfile'])
   ok('dependencies installed')
+}
+
+title('Workspace build')
+if (flag('--no-build')) {
+  warn('skipped with --no-build')
+} else {
+  run(pnpm, ['build'])
+  ok('workspace built')
 }
 
 title('Local environment')
