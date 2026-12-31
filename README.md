@@ -45,33 +45,27 @@
   <em>Iron Dome</em> Blue Teaming - Perimetric DNS blocking (RPZ), egress IP &amp; edge enforcement, DoH/DoT anti-bypass, dry-run + human validation + TTL-bound rollback.
 </p>
 
----
-
-## 🖼️ Visual Overview
+## Visual Overview
 
 |  |  |
 |---|---|
-| ![Hero](assets/readme/v1/hero-banner.svg) | **WAFI Platform** — Red/Blue/Purple Team unified security operations |
-| ![Architecture](assets/readme/v1/architecture-overview.svg) | **System Architecture** — C4 Level 2 view (API, Workers, DB, Queue, Cache, Proxy, externals) |
-| ![Threat Model](assets/readme/v1/threat-model.svg) | **Threat Model** — STRIDE × MITRE matrix with controls & residual risk |
+| ![Hero](assets/readme/v1/hero-banner.svg) | **WAFI Platform** - Red/Blue/Purple Team unified security operations |
+| ![Architecture](assets/readme/v1/architecture-overview.svg) | **System Architecture** - C4 Level 2 view (API, Workers, DB, Queue, Cache, Proxy, externals) |
+| ![Threat Model](assets/readme/v1/threat-model.svg) | **Threat Model** - STRIDE x MITRE matrix with controls & residual risk |
 
----
-
-## 🎯 Vue d'ensemble
+## Vue d'ensemble
 
 |  |  |
 |---|---|
 | **Type** | DNS Firewall / Policy Engine / Edge Enforcement |
-| **Architecture** | 4-layer defense-in-depth (RPZ → Egress IP → Edge → Policy Engine) |
-| **Deployment** | TTL-bound, signed manifests (JWS), canary → active → auto-rollback |
-| **Rollback** | WebAuthn + typed keyword `ROLLBACK` (instant, N-1) |
+| **Architecture** | 4-layer defense-in-depth (RPZ / Egress IP / Edge / Policy Engine) |
+| **Deployment** | TTL-bound, signed manifests (JWS), canary / active / auto-rollback |
+| **Rollback** | WebAuthn + typed keyword ROLLBACK (instant, N-1) |
 | **Survival Allowlist** | DNS, NTP, Monitoring, Payment, Control, Infra - never blocked |
 | **Multi-target** | RPZ zone, nftables, Cloudflare Worker, NGINX config |
 | **Stack** | Node 20+, TypeScript, Fastify, React, PostgreSQL, pnpm workspace |
 
----
-
-## 🏗️ Architecture - Iron Dome (4 Layers)
+## Architecture - Iron Dome (4 Layers)
 
 |  |  |
 |---|---|
@@ -84,17 +78,15 @@
 | **1. DNS RPZ** | Response Policy Zones - malicious domain blocking (NXDOMAIN), survival allowlist enforcement | BIND / Knot / Unbound | `CNAME .` for NXDOMAIN, `CNAME drop.invalid.` for drop |
 | **2. Egress IP** | CIDR / GeoIP / nftables - malicious IP ranges, countries, cloud provider blocks | Linux nftables | Kernel-level egress filtering |
 | **3. Edge** | Challenge / Lockdown modes, DoH (443) / DoT (853) blocking, JS challenge page | Cloudflare Worker / NGINX / custom | Anti-bypass encrypted DNS |
-| **4. Policy Engine** | Source of truth - predefined perimeters, multi-target compilation, signed manifests | Fastify API + PostgreSQL | Deterministic IR → 4 artifacts |
+| **4. Policy Engine** | Source of truth - predefined perimeters, multi-target compilation, signed manifests | Fastify API + PostgreSQL | Deterministic IR - 4 artifacts |
 
 **Key guarantees:**
-- ✅ **Survival allowlist** enforced at Layer 1 - critical infra never blocked
-- ✅ **TTL-bound deployments** - auto-rollback on expiry
-- ✅ **Signed manifests (JWS Ed25519)** - agents verify `/well-known/jwks.json` before applying
-- ✅ **Instant rollback** - WebAuthn + typed keyword `ROLLBACK` → revert to N-1 in seconds
+- Survival allowlist enforced at Layer 1 - critical infra never blocked
+- TTL-bound deployments - auto-rollback on expiry
+- Signed manifests (JWS Ed25519) - agents verify /well-known/jwks.json before applying
+- Instant rollback - WebAuthn + typed keyword ROLLBACK - revert to N-1 in seconds
 
----
-
-## ⚙️ Workflow Opérationnel - Zero-Downtime Pipeline
+## Workflow Operationnel - Zero-Downtime Pipeline
 
 |  |  |
 |---|---|
@@ -114,19 +106,17 @@ stateDiagram-v2
     PLAN_FIGE --> DRAFT: revision needed
 ```
 
-| Étape | Description | Garde | Artefact |
+| Etape | Description | Garde | Artefact |
 |-------|-------------|-------|----------|
-| **DRAFT** | Édition politique (YAML/JSON/Console UI) | - | Policy draft |
-| **PLAN_FIGE** | Compilation + diff + validation auto (survival allowlist, TTL, scopes/rules cohérence) | Auto-validation | Signed manifest (JWS) |
-| **CANARY** | Déploiement canary (% trafic), métriques temps réel 1Hz, TTL countdown | Metrics OK | Manifest + metrics |
-| **ACTIVE** | Approbateur promeut → enforcement global | Approver required | Active revision |
-| **ROLLED_BACK** | WebAuthn + mot-clé `ROLLBACK` → retour révision N-1 instantané | WebAuthn + keyword | Previous revision |
+| **DRAFT** | Edition politique (YAML/JSON/Console UI) | - | Policy draft |
+| **PLAN_FIGE** | Compilation + diff + validation auto (survival allowlist, TTL, scopes/rules coherence) | Auto-validation | Signed manifest (JWS) |
+| **CANARY** | Deploiement canary (% trafic), metriques temps reel 1Hz, TTL countdown | Metrics OK | Manifest + metrics |
+| **ACTIVE** | Approbateur promouvt - enforcement global | Approver required | Active revision |
+| **ROLLED_BACK** | WebAuthn + mot-cle ROLLBACK - retour revision N-1 instantane | WebAuthn + keyword | Previous revision |
 
 ![Rollback Flow](docs/diagrams/06-rollback-flow.svg)
 
----
-
-## 🌐 Concept : Par Périmètre (Predefined Perimeters)
+## Concept : Par Perimetre (Predefined Perimeters)
 
 |  |  |
 |---|---|
@@ -134,28 +124,26 @@ stateDiagram-v2
 
 *Left: Perimetric policy compilation. Right: Compliance frameworks mapping (ISO 27001, SOC 2, NIS2, GDPR, PCI-DSS, FedRAMP).*
 
-Une **policy unique** se compile en **artefacts par périmètre** - chaque périmètre a ses règles, son scope, son déploiement :
+Une **policy unique** se compile en **artefacts par perimetre** - chaque perimetre a ses regles, son scope, son deploiement :
 
-| Périmètre | Type | Règles typiques | Cible de déploiement |
+| Perimetre | Type | Regles typiques | Cible de deploiement |
 |-----------|------|-----------------|---------------------|
 | `site-web-prod` | DNS | RPZ + DoH/DoT block | Bind/Knot, Cloudflare Worker |
 | `api-gateway` | IP | CIDR drop + GeoIP | nftables |
-| `lab-dmz` | Edge | Challenge + observabilité | Edge JS challenge |
+| `lab-dmz` | Edge | Challenge + observabilite | Edge JS challenge |
 | `workstations-vrf` | VRF | Lockdown + egress strict | nftables + Edge |
 
 ![Survival Allowlist](docs/diagrams/05-survival-allowlist.svg)
 
-**6 types critiques** (jamais bloqués) :
-- 🌐 **DNS** - résolveurs, racines
-- ⏰ **NTP** - synchronisation temps
-- 📊 **MONITORING** - métriques, logs, health
-- 💳 **PAYMENT** - facturation, transactions
-- 🎛️ **CONTROL** - API, management
-- ☁️ **INFRA** - cloud, DNS, VPN
+**6 types critiques** (jamais bloques) :
+- DNS - resolveurs, racines
+- NTP - synchronisation temps
+- MONITORING - metriques, logs, health
+- PAYMENT - facturation, transactions
+- CONTROL - API, management
+- INFRA - cloud, DNS, VPN
 
----
-
-## 🔄 Compilation Multi-Cibles - Fanout & Sync
+## Compilation Multi-Cibles - Fanout & Sync
 
 |  |  |
 |---|---|
@@ -163,7 +151,7 @@ Une **policy unique** se compile en **artefacts par périmètre** - chaque péri
 
 *Left: Multi-target compilation fanout. Right: Secrets management (Vault, rotation, audit, break-glass).*
 
-Une **source unique** (Policy + Allowlist + Scopes + Rules) → **4 artefacts signés** :
+Une **source unique** (Policy + Allowlist + Scopes + Rules) - **4 artefacts signes** :
 
 | Artefact | Format | Usage | Edge Agent |
 |----------|--------|-------|------------|
@@ -172,11 +160,9 @@ Une **source unique** (Policy + Allowlist + Scopes + Rules) → **4 artefacts si
 | **Cloudflare Worker** | JS + `wrangler.toml` + `manifest.json` | Edge DoH/DoT block + JS challenge | DoH/DoT agent |
 | **NGINX config** | `map` blocks + `stream` | TLS termination + RPZ mirror | TLS agent |
 
-Chaque artefact porte un **hash déterministe (SHA-256)** et un **manifest JWS signé** - vérification d'intégrité avant application.
+Chaque artefact porte un **hash deterministe (SHA-256)** et un **manifest JWS signe** - verification d'integrite avant application.
 
----
-
-## 🚀 Quickstart
+## Quickstart
 
 ```bash
 # 1. Install dependencies
@@ -201,29 +187,25 @@ cd apps/console && pnpm dev
 cd packages/edge && TENANT_ID=xxx API_KEY=xxx pnpm dev
 ```
 
-**Prérequis** : Node ≥ 20, pnpm ≥ 9, PostgreSQL 15+
+**Prerequis** : Node >= 20, pnpm >= 9, PostgreSQL 15+
 
----
-
-## 🛡️ Red / Blue / Purple Team Visuals
+## Red / Blue / Purple Team Visuals
 
 | Asset | Description |
 |-------|-------------|
-| ![Red Team Flow](assets/readme/v1/red-team-flow.svg) | **Kill Chain** — Recon → Weaponization → Delivery → Exploitation → Installation → C2 → Actions |
-| ![Blue Team Detection](assets/readme/v1/blue-team-detection.svg) | **Detection & Response** — Collect → Enrich → Detect → Triage → Investigate → Respond → Recover |
-| ![Purple Team Loop](assets/readme/v1/purple-team-loop.svg) | **Purple Loop** — Shared Intel ↔ Red TTPs ↔ Blue Detections ↔ Emulation/Validation/Hardening |
-| ![MITRE Mapping](assets/readme/v1/mitre-mapping.svg) | **MITRE ATT&CK** — Enterprise matrix coverage (✅ covered, ⚠️ partial, ❌ gap) |
-| ![Observability Stack](assets/readme/v1/observability-stack.svg) | **Observability** — Metrics/Logs/Traces/Profiles → Grafana → Alerting → On-call |
-| ![Incident Response](assets/readme/v1/incident-response.svg) | **IR Runbook** — Prep → Detect → Contain → Eradicate → Recover → Lessons |
-| ![Developer Workflow](assets/readme/v1/developer-workflow.svg) | **Secure SDLC** — Plan → Code → Review → Test → Secure → Deploy → Monitor → Learn |
-| ![Metrics Dashboard](assets/readme/v1/metrics-dashboard.svg) | **KPIs** — MTTR, MTTD, Coverage, Risk Score |
-| ![Contributors Graph](assets/readme/v1/contributors-graph.svg) | **Community** — Force-directed contributor graph by role |
-| ![Roadmap Timeline](assets/readme/v1/roadmap-timeline.svg) | **Roadmap** — Now / Next / Later with versioned milestones |
-| ![FAQ](assets/readme/v1/faq-illustration.svg) | **Support** — Developer-friendly FAQ illustration |
+| ![Red Team Flow](assets/readme/v1/red-team-flow.svg) | **Kill Chain** - Recon / Weaponization / Delivery / Exploitation / Installation / C2 / Actions |
+| ![Blue Team Detection](assets/readme/v1/blue-team-detection.svg) | **Detection & Response** - Collect / Enrich / Detect / Triage / Investigate / Respond / Recover |
+| ![Purple Team Loop](assets/readme/v1/purple-team-loop.svg) | **Purple Loop** - Shared Intel / Red TTPs / Blue Detections / Emulation-Validation-Hardening |
+| ![MITRE Mapping](assets/readme/v1/mitre-mapping.svg) | **MITRE ATT&CK** - Enterprise matrix coverage (covered / partial / gap) |
+| ![Observability Stack](assets/readme/v1/observability-stack.svg) | **Observability** - Metrics/Logs/Traces/Profiles / Grafana / Alerting / On-call |
+| ![Incident Response](assets/readme/v1/incident-response.svg) | **IR Runbook** - Prep / Detect / Contain / Eradicate / Recover / Lessons |
+| ![Developer Workflow](assets/readme/v1/developer-workflow.svg) | **Secure SDLC** - Plan / Code / Review / Test / Secure / Deploy / Monitor / Learn |
+| ![Metrics Dashboard](assets/readme/v1/metrics-dashboard.svg) | **KPIs** - MTTR, MTTD, Coverage, Risk Score |
+| ![Contributors Graph](assets/readme/v1/contributors-graph.svg) | **Community** - Force-directed contributor graph by role |
+| ![Roadmap Timeline](assets/readme/v1/roadmap-timeline.svg) | **Roadmap** - Now / Next / Later with versioned milestones |
+| ![FAQ](assets/readme/v1/faq-illustration.svg) | **Support** - Developer-friendly FAQ illustration |
 
----
-
-## 📦 Monorepo Structure
+## Monorepo Structure
 
 ```
 wafi-react/
@@ -242,9 +224,7 @@ wafi-react/
 └── package.json          # pnpm workspace root
 ```
 
----
-
-## 📊 Project Stats
+## Project Stats
 
 | Metric | Value |
 |--------|-------|
@@ -254,20 +234,16 @@ wafi-react/
 | **CI** | GitHub Actions (typecheck + build + test) |
 | **License** | Proprietary |
 
----
+## Roadmap
 
-## 🗺️ Roadmap
-
-- [ ] **Integration tests** : Parité dry-run ↔ apply (RPZ, nftables, Worker, NGINX)
-- [ ] **Rollback E2E** : Scénario complet canary → active → TTL expiry → auto-rollback + WebAuthn rollback
+- [ ] **Integration tests** : Parite dry-run / apply (RPZ, nftables, Worker, NGINX)
+- [ ] **Rollback E2E** : Scenario complet canary / active / TTL expiry / auto-rollback + WebAuthn rollback
 - [ ] **DoH/DoT bypass validation** : Anti-bypass (encrypted DNS blocking, edge challenge effectiveness)
 - [ ] **Multi-tenant** : Isolation stricte par tenant, JWKS rotation 24h grace
 - [ ] **CLI Completion** : Shell completions (bash, zsh, fish)
 - [ ] **Console** : WebAuthn enrollment UI, real-time diff preview, audit export
 
----
-
-## 🔒 Security
+## Security
 
 See [SECURITY.md](SECURITY.md) for responsible disclosure policy.
 
@@ -275,28 +251,22 @@ See [SECURITY.md](SECURITY.md) for responsible disclosure policy.
 - Signed manifests (JWS Ed25519) - agents verify via JWKS
 - WebAuthn rollback - double confirmation (hardware credential + typed keyword)
 - Survival allowlist - critical infra domains never blocked
-- RBAC - `viewer` \| `operator` \| `approver` \| `admin`
+- RBAC - `viewer` / `operator` / `approver` / `admin`
 - Immutable audit log - all state-changing actions recorded
 - Key rotation - 24h grace period, automatic JWKS update
 
----
-
-## 📄 License
+## License
 
 ![License](assets/readme/v1/license-badge.svg)
 
 Proprietary - see [LICENSE](LICENSE).
 
----
-
-## 🤝 Contributing
+## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for branch conventions, PR requirements, commit format, and code quality gates.
 
----
-
 <p align="center">
-  <sub>Built with ❤️ for Blue Teams running <strong>Iron Dome</strong> DNS architectures.</sub>
+  <sub>Built with care for Blue Teams running <strong>Iron Dome</strong> DNS architectures.</sub>
   <br>
-  <sub>🌟 Star this repo if you find it useful!</sub>
+  <sub>Star this repo if you find it useful!</sub>
 </p>
