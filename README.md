@@ -1,293 +1,275 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/wafi-react-lockup.svg">
-    <img src="docs/assets/wafi-react-lockup.svg" alt="Wafi-React" width="320" style="pointer-events:none;user-select:none;">
-  </picture>
+  <img src="docs/assets/readme/v2/hero.webp" alt="Wafi-React Iron Dome Control Plane" width="100%">
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/actions/workflow/status/0xk4rim-Wafi-React/wafi-react/ci.yml?branch=main&label=CI&logo=githubactions&style=flat-square" alt="CI Status">
-  <img src="https://img.shields.io/github/license/0xk4rim-Wafi-React/wafi-react?style=flat-square&color=2ea44f" alt="License">
-  <img src="https://img.shields.io/github/v/release/0xk4rim-Wafi-React/wafi-react?include_prereleases&style=flat-square&label=release&logo=github" alt="Release">
-  <img src="https://img.shields.io/github/last-commit/0xk4rim-Wafi-React/wafi-react?style=flat-square&logo=git" alt="Last Commit">
-  <img src="https://img.shields.io/github/issues/0xk4rim-Wafi-React/wafi-react?style=flat-square&logo=github" alt="Issues">
-  <img src="https://img.shields.io/github/issues-pr/0xk4rim-Wafi-React/wafi-react?style=flat-square&logo=github" alt="Pull Requests">
-  <img src="https://img.shields.io/github/stars/0xk4rim-Wafi-React/wafi-react?style=flat-square&logo=github" alt="Stars">
-  <img src="https://img.shields.io/github/forks/0xk4rim-Wafi-React/wafi-react?style=flat-square&logo=github" alt="Forks">
-  <br>
-  <img src="https://img.shields.io/badge/node-%3E%3D20-339933?style=flat-square&logo=node.js" alt="Node.js">
-  <img src="https://img.shields.io/badge/pnpm-%3E%3D9-f69220?style=flat-square&logo=pnpm" alt="pnpm">
-  <img src="https://img.shields.io/badge/typescript-5.5-3178c6?style=flat-square&logo=typescript" alt="TypeScript">
-  <img src="https://img.shields.io/badge/fastify-4.x-000000?style=flat-square&logo=fastify" alt="Fastify">
+  <a href="https://github.com/0xk4rim-Wafi-React/wafi-react/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/0xk4rim-Wafi-React/wafi-react/ci.yml?branch=main&label=CI&logo=githubactions&style=flat-square" alt="CI"></a>
+  <img src="https://img.shields.io/badge/license-proprietary-ff4d6d?style=flat-square" alt="License">
+  <img src="https://img.shields.io/badge/node-26.15.0-339933?style=flat-square&logo=node.js" alt="Node">
+  <img src="https://img.shields.io/badge/pnpm-9.0.0-f69220?style=flat-square&logo=pnpm" alt="pnpm">
   <img src="https://img.shields.io/badge/react-18-61dafb?style=flat-square&logo=react" alt="React">
-  <img src="https://img.shields.io/badge/tested%20with-vitest-6e9c13?style=flat-square&logo=vitest" alt="Vitest">
-  <img src="https://img.shields.io/badge/validated%20with-zod-3e67b1?style=flat-square&logo=zod" alt="Zod">
-  <br>
-  <img src="https://img.shields.io/badge/security-policy-ff4444?style=flat-square&logo=github" alt="Security Policy">
-  <img src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square&logo=github" alt="PRs Welcome">
-  <img src="https://img.shields.io/badge/discussions-open-blue?style=flat-square&logo=github" alt="Discussions">
-  <br>
-  <img src="https://img.shields.io/badge/fastify-4.x-000000?style=flat-square&logo=fastify" alt="Fastify">
-  <img src="https://img.shields.io/badge/react-18-61dafb?style=flat-square&logo=react" alt="React">
-  <img src="https://img.shields.io/badge/tested%20with-vitest-6e9c13?style=flat-square&logo=vitest" alt="Vitest">
-  <img src="https://img.shields.io/badge/validated%20with-zod-3e67b1?style=flat-square&logo=zod" alt="Zod">
-  <br>
-  <img src="https://img.shields.io/badge/security-policy-ff4444?style=flat-square&logo=github" alt="Security Policy">
-  <img src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square&logo=github" alt="PRs Welcome">
-  <img src="https://img.shields.io/badge/discussions-open-blue?style=flat-square&logo=github" alt="Discussions">
+  <img src="https://img.shields.io/badge/fastify-4-000000?style=flat-square&logo=fastify" alt="Fastify">
+  <img src="https://img.shields.io/badge/motion-15-8b5cf6?style=flat-square" alt="Motion">
+  <img src="https://img.shields.io/badge/WebGL2-shader-00e5c3?style=flat-square" alt="WebGL2">
+  <img src="https://img.shields.io/badge/PostgreSQL-15+-4169e1?style=flat-square&logo=postgresql" alt="PostgreSQL">
 </p>
 
-<h1 align="center">Wafi-React <img src="docs/assets/wafi-react-blue-teaming-logo-transparent.png" alt="Blue Teaming" width="100" align="right" style="pointer-events:none;user-select:none;"></h1>
+<h1 align="center">Wafi-React</h1>
 
 <p align="center">
-  <strong>Declarative DNS firewall with survival allowlist, signed JWS manifests &amp; zero-downtime deployment.</strong>
-  <br>
-  <em>Iron Dome</em> Blue Teaming - Perimetric DNS blocking (RPZ), egress IP &amp; edge enforcement, DoH/DoT anti-bypass, dry-run + human validation + TTL-bound rollback.
+  <strong>Declarative DNS firewall with survival allowlist, signed manifests and zero-downtime deployment.</strong><br>
+  <em>Iron Dome control plane for blue teams.</em>
 </p>
 
-## Visual Overview
+Wafi-React transforme une politique unique en artefacts d'application signés : zones RPZ, règles nftables, worker Cloudflare et configuration NGINX. Chaque artefact porte un hash déterministe et un manifeste JWS Ed25519 vérifiable via JWKS. Le déploiement passe par un canary, un promote global et un rollback borné par TTL.
 
-|  |  |
+## Console 2027
+
+<p align="center">
+  <img src="docs/assets/readme/v2/console-dashboard.webp" alt="Command Center" width="100%">
+</p>
+
+<p align="center"><sub>Command Center · surface de menace WebGL2, KPI animés, pipeline de révision signé</sub></p>
+
+| Connexion | Cockpit |
 |---|---|
-| <img src="assets/readme/v1/hero-banner.svg" alt="WAFI Platform - Red/Blue/Purple Team unified security operations" style="pointer-events:none;user-select:none;"> | **WAFI Platform** - Red/Blue/Purple Team unified security operations |
-| <img src="assets/readme/v1/architecture-overview.svg" alt="System Architecture - C4 Level 2 view" style="pointer-events:none;user-select:none;"> | **System Architecture** - C4 Level 2 view (API, Workers, DB, Queue, Cache, Proxy, externals) |
-| <img src="assets/readme/v1/threat-model.svg" alt="Threat Model - STRIDE x MITRE matrix with controls & residual risk" style="pointer-events:none;user-select:none;"> | **Threat Model** - STRIDE x MITRE matrix with controls & residual risk |
+| <img src="docs/assets/readme/v2/console-login.webp" alt="Login" width="100%"> | <img src="docs/assets/readme/v2/console-cockpit.webp" alt="Deploy Cockpit" width="100%"> |
+| <sub>Authentification email et mot de passe, JWT HS256, rate limit</sub> | <sub>Jauge TTL, télémétrie SSE authentifiée, readiness, actions gardées</sub> |
 
-## Vue d'ensemble
+L'interface est construite comme un produit, pas comme une démo :
 
-|  |  |
-|---|---|
-| **Type** | DNS Firewall / Policy Engine / Edge Enforcement |
-| **Architecture** | 4-layer defense-in-depth (RPZ / Egress IP / Edge / Policy Engine) |
-| **Deployment** | TTL-bound, signed manifests (JWS), canary / active / auto-rollback |
-| **Rollback** | WebAuthn + typed keyword ROLLBACK (instant, N-1) |
-| **Survival Allowlist** | DNS, NTP, Monitoring, Payment, Control, Infra - never blocked |
-| **Multi-target** | RPZ zone, nftables, Cloudflare Worker, NGINX config |
-| **Stack** | Node 20+, TypeScript, Fastify, React, PostgreSQL, pnpm workspace |
+- Fond WebGL2 animé avec domain warping, parallaxe au pointeur et fallback CSS.
+- Surface de menace interactive : dôme de points, arcs de trafic, scan et ondes de bouclier.
+- Motion 15 : transitions de pages, indicateur de navigation partagé, compteurs en ressort.
+- View Transitions API : le nom d'une policy se morph entre la liste et la page détail.
+- Palette de commandes `Ctrl+K` ou `Cmd+K` : recherche, navigation clavier, actions.
+- Rail de navigation repliable, statut API réel, horloge UTC, feed d'événements.
+- Respect de `prefers-reduced-motion` sur les scènes, les transitions et les compteurs.
+- Captures réalisées avec le jeu de démonstration local.
 
-## Architecture - Iron Dome (4 Layers)
+## Ce que fait Wafi-React
 
-|  |  |
-|---|---|
-| <img src="docs/diagrams/01-high-level-architecture.svg" alt="Iron Dome Architecture - 4-layer defense" style="pointer-events:none;user-select:none;"> | <img src="assets/readme/v1/architecture-overview.svg" alt="WAFI Architecture Overview - C4 platform architecture" style="pointer-events:none;user-select:none;"> |
+| Couche | Rôle | Implémentation |
+|---|---|---|
+| DNS RPZ | Blocage NXDOMAIN et drop, allowlist de survie | Compilateur RPZ, agent edge |
+| Egress IP | Règles CIDR et GeoIP | Compilateur nftables |
+| Edge | Challenge et lockdown | Compilateur Worker, SDK edge |
+| Policy engine | Source de vérité, manifestes signés, audit | API Fastify, PostgreSQL, Drizzle |
 
-*Left: Iron Dome 4-layer defense. Right: WAFI platform C4 architecture.*
+Une politique source se compile en quatre artefacts :
 
-| Layer | Responsibility | Technology | Key Feature |
-|-------|----------------|------------|-------------|
-| **1. DNS RPZ** | Response Policy Zones - malicious domain blocking (NXDOMAIN), survival allowlist enforcement | BIND / Knot / Unbound | `CNAME .` for NXDOMAIN, `CNAME drop.invalid.` for drop |
-| **2. Egress IP** | CIDR / GeoIP / nftables - malicious IP ranges, countries, cloud provider blocks | Linux nftables | Kernel-level egress filtering |
-| **3. Edge** | Challenge / Lockdown modes, DoH (443) / DoT (853) blocking, JS challenge page | Cloudflare Worker / NGINX / custom | Anti-bypass encrypted DNS |
-| **4. Policy Engine** | Source of truth - predefined perimeters, multi-target compilation, signed manifests | Fastify API + PostgreSQL | Deterministic IR - 4 artifacts |
+| Artefact | Format | Usage |
+|---|---|---|
+| RPZ | Zone BIND, Knot ou Unbound | Réécriture DNS |
+| nftables | Ruleset noyau | Blocage egress IP |
+| Cloudflare Worker | JS, wrangler.toml, manifest.json | Blocage DoH et DoT, challenge |
+| NGINX | map et stream | Terminaison TLS, miroir RPZ |
 
-**Key guarantees:**
-- Survival allowlist enforced at Layer 1 - critical infra never blocked
-- TTL-bound deployments - auto-rollback on expiry
-- Signed manifests (JWS Ed25519) - agents verify /well-known/jwks.json before applying
-- Instant rollback - WebAuthn + typed keyword ROLLBACK - revert to N-1 in seconds
+Chaque artefact est hashé en SHA-256 et accompagné d'un manifeste JWS.
 
-## Workflow Operationnel - Zero-Downtime Pipeline
+### Allowlist de survie
 
-|  |  |
-|---|---|
-| <img src="docs/diagrams/02-deployment-pipeline.svg" alt="Deployment Pipeline - operational pipeline" style="pointer-events:none;user-select:none;"> | <img src="assets/readme/v1/ci-cd-pipeline.svg" alt="CI/CD Pipeline - secure pipeline with security gates" style="pointer-events:none;user-select:none;"> |
+Le validateur impose quatre types critiques avant toute signature :
 
-*Left: Operational deployment pipeline. Right: Secure CI/CD pipeline with security gates.*
+- authentification et identité : `auth`, `login`, `sso`, `identity`
+- temps : `ntp`, `time`
+- observabilité : `monitor`, `metric`, `prometheus`, `grafana`, `datadog`, `alert`
+- paiement : `payment`, `billing`, `stripe`, `paypal`, `adyen`
+
+Une policy incomplète est refusée. Une policy valide ne peut pas bloquer ces services.
+
+### Pipeline
 
 ```mermaid
 stateDiagram-v2
-    [*] --> DRAFT: create policy
-    DRAFT --> PLAN_FIGE: dry-run + diff
-    PLAN_FIGE --> CANARY: approver validate
-    CANARY --> ACTIVE: metrics OK + approver promote
-    ACTIVE --> ROLLED_BACK: TTL expiry OR WebAuthn + ROLLBACK
-    ROLLED_BACK --> ACTIVE: new deployment
-    CANARY --> ROLLED_BACK: metrics fail
-    PLAN_FIGE --> DRAFT: revision needed
+    [*] --> DRAFT: création
+    DRAFT --> PLAN_FIGE: validation et signature
+    PLAN_FIGE --> CANARY: déploiement canary
+    CANARY --> ACTIVE: promote global
+    ACTIVE --> ROLLED_BACK: TTL expiré ou rollback
+    CANARY --> ROLLED_BACK: métriques en échec
+    PLAN_FIGE --> DRAFT: révision
 ```
 
-| Etape | Description | Garde | Artefact |
-|-------|-------------|-------|----------|
-| **DRAFT** | Edition politique (YAML/JSON/Console UI) | - | Policy draft |
-| **PLAN_FIGE** | Compilation + diff + validation auto (survival allowlist, TTL, scopes/rules coherence) | Auto-validation | Signed manifest (JWS) |
-| **CANARY** | Deploiement canary (% trafic), metriques temps reel 1Hz, TTL countdown | Metrics OK | Manifest + metrics |
-| **ACTIVE** | Approbateur promouvt - enforcement global | Approver required | Active revision |
-| **ROLLED_BACK** | WebAuthn + mot-cle ROLLBACK - retour revision N-1 instantane | WebAuthn + keyword | Previous revision |
+<p align="center">
+  <img src="docs/diagrams/01-high-level-architecture.svg" alt="Architecture Iron Dome" width="49%">
+  <img src="docs/diagrams/02-deployment-pipeline.svg" alt="Pipeline de déploiement" width="49%">
+</p>
 
-<img src="docs/diagrams/06-rollback-flow.svg" alt="Rollback Flow - instant rollback mechanism" style="pointer-events:none;user-select:none;">
+## Stack
 
-## Concept : Par Perimetre (Predefined Perimeters)
-
-|  |  |
+| Brique | Technologies |
 |---|---|
-| <img src="docs/diagrams/03-perimetric-policies.svg" alt="Perimetric Policies - policy compilation" style="pointer-events:none;user-select:none;"> | <img src="assets/readme/v1/compliance-framework.svg" alt="Compliance Framework - frameworks mapping" style="pointer-events:none;user-select:none;"> |
+| API | Fastify 4, Drizzle ORM, PostgreSQL, jose, scrypt natif Node |
+| Console | React 18, Vite 5, Motion 15, WebGL2, CSS moderne |
+| Core | TypeScript strict, Zod, hashing, diff, compilateurs |
+| Auth | scrypt N=65536, JWT HS256 12h, rate limit par route |
+| Manifestes | JWS Ed25519, JWKS public, clés stockées en base |
+| Edge | Agent TypeScript, sync RPZ, métriques, health |
+| Outillage | pnpm workspace, Vitest, GitHub Actions |
 
-*Left: Perimetric policy compilation. Right: Compliance frameworks mapping (ISO 27001, SOC 2, NIS2, GDPR, PCI-DSS, FedRAMP).*
+## Démarrage local
 
-Une **policy unique** se compile en **artefacts par perimetre** - chaque perimetre a ses regles, son scope, son deploiement :
-
-| Perimetre | Type | Regles typiques | Cible de deploiement |
-|-----------|------|-----------------|---------------------|
-| `site-web-prod` | DNS | RPZ + DoH/DoT block | Bind/Knot, Cloudflare Worker |
-| `api-gateway` | IP | CIDR drop + GeoIP | nftables |
-| `lab-dmz` | Edge | Challenge + observabilite | Edge JS challenge |
-| `workstations-vrf` | VRF | Lockdown + egress strict | nftables + Edge |
-
-<img src="docs/diagrams/05-survival-allowlist.svg" alt="Survival Allowlist - 6 critical types never blocked" style="pointer-events:none;user-select:none;">
-
-**6 types critiques** (jamais bloques) :
-- DNS - resolveurs, racines
-- NTP - synchronisation temps
-- MONITORING - metriques, logs, health
-- PAYMENT - facturation, transactions
-- CONTROL - API, management
-- INFRA - cloud, DNS, VPN
-
-## Compilation Multi-Cibles - Fanout & Sync
-
-|  |  |
-|---|---|
-| <img src="docs/diagrams/04-fanout-sync.svg" alt="Fanout Sync - multi-target compilation fanout" style="pointer-events:none;user-select:none;"> | <img src="assets/readme/v1/secrets-management.svg" alt="Secrets Management - Vault, rotation, audit, break-glass" style="pointer-events:none;user-select:none;"> |
-
-*Left: Multi-target compilation fanout. Right: Secrets management (Vault, rotation, audit, break-glass).*
-
-Une **source unique** (Policy + Allowlist + Scopes + Rules) - **4 artefacts signes** :
-
-| Artefact | Format | Usage | Edge Agent |
-|----------|--------|-------|------------|
-| **RPZ zone file** | BIND/Knot/Unbound | DNS response rewriting (NXDOMAIN/drop) | RPZ agent |
-| **nftables ruleset** | Linux kernel | IP/CIDR/GeoIP egress blocking | IP agent |
-| **Cloudflare Worker** | JS + `wrangler.toml` + `manifest.json` | Edge DoH/DoT block + JS challenge | DoH/DoT agent |
-| **NGINX config** | `map` blocks + `stream` | TLS termination + RPZ mirror | TLS agent |
-
-Chaque artefact porte un **hash deterministe (SHA-256)** et un **manifest JWS signe** - verification d'integrite avant application.
-
-## Quickstart (developpement local)
-
-**Prerequis** : Node (voir `.nvmrc`), pnpm 9+, PostgreSQL 15+ ou Docker.
+**Prérequis** : Node (voir `.nvmrc`), pnpm 9+, PostgreSQL 15+ ou Docker.
 
 ```bash
 git clone https://github.com/0xk4rim-Wafi-React/wafi-react.git
 cd wafi-react
 pnpm install --frozen-lockfile
 
-# 1. Variables locales, jamais commitees
+# 1. Variables locales, jamais commitées
 ./scripts/setup-env.sh
 
-# 2. Base de donnees
+# 2. Base de données
 docker compose up -d --wait db
 pnpm db:push
 pnpm db:seed
 
-# 3. Verification
+# 3. Vérification
 pnpm build
 pnpm typecheck
 pnpm test
 
 # 4. Services
-pnpm dev:api       # http://localhost:3000, health /healthz, JWKS /.well-known/jwks.json
+pnpm dev:api       # http://localhost:3000
 pnpm dev:console   # http://localhost:5173
 ```
 
-Connexion : `admin@demo.local` / `admin123`.
-Les comptes operator, approver et viewer sont aussi seedes avec le meme mot de passe.
+Sans Docker, créer un rôle et une base PostgreSQL 15+ équivalents et conserver la même `DATABASE_URL` dans `packages/api/.env`.
 
-Sans Docker, creer un role et une base PostgreSQL 15+ equivalents et conserver la meme `DATABASE_URL` dans `packages/api/.env`.
+### Comptes de démonstration
 
-Agent edge, optionnel :
+| Email | Rôle |
+|---|---|
+| `admin@demo.local` | admin |
+| `operator@demo.local` | operator |
+| `approver@demo.local` | approver |
+| `viewer@demo.local` | viewer |
+
+Mot de passe commun : `admin123`. À changer pour tout déploiement réel.
+
+### Services
+
+| Service | URL | Notes |
+|---|---|---|
+| Console | http://localhost:5173 | UI principale |
+| API | http://localhost:3000 | Health `/healthz`, JWKS `/.well-known/jwks.json` |
+| Edge | http://localhost:9090 | Health `/healthz`, readiness `/ready` |
+| PostgreSQL | `localhost:5432` | Base `wafi` |
+
+### Test API rapide
 
 ```bash
-cd packages/edge
-TENANT_ID=00000000-0000-0000-0000-000000000001 \
-API_KEY=wafi_live_<tenant-uuid> \
-API_URL=http://localhost:3000 pnpm dev
-# API_KEY format: wafi_live_ followed by the tenant UUID
-# health: http://localhost:9090/healthz
+curl -s -X POST http://localhost:3000/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"admin@demo.local","password":"admin123"}'
 ```
 
-Notes :
-- `.env` vit dans `packages/api/.env`, genere par le script et ignore par git.
-- `/docs` n'est pas expose dans cette version.
-- La telemetrie du cockpit attend un flux edge. Sans agent, les courbes restent en attente.
+## API
 
-## Red / Blue / Purple Team Visuals
+| Méthode et route | Description |
+|---|---|
+| `GET /healthz` | Santé API |
+| `GET /api/v1/healthz` | Même charge, préfixe consommé par la console |
+| `GET /.well-known/jwks.json` | Clés publiques Ed25519 |
+| `POST /api/v1/auth/login` | Login email et mot de passe, renvoie un JWT |
+| `GET /api/v1/auth/me` | Profil de la session |
+| `GET /api/v1/manifest?domain=&key=` | Manifeste courant pour un agent |
+| `GET /api/v1/policies` | Liste des policies du tenant |
+| `POST /api/v1/policies` | Création avec scopes, rules et allowlist |
+| `GET /api/v1/policies/:id` | Détail |
+| `PATCH /api/v1/policies/:id` | Mise à jour d'un draft |
+| `DELETE /api/v1/policies/:id` | Suppression admin |
+| `GET /api/v1/policies/:id/diff` | Diff des règles |
+| `POST /api/v1/policies/:id/finalize` | Validation, signature, plan figé |
+| `POST /api/v1/policies/:id/deploy-canary` | Canary |
+| `POST /api/v1/policies/:id/promote-global` | Activation globale |
+| `POST /api/v1/policies/:id/rollback` | Rollback, WebAuthn attendu |
+| `GET /api/v1/allowlist` | Allowlist du tenant |
+| `POST /api/v1/allowlist` | Ajout |
+| `DELETE /api/v1/allowlist/:id` | Suppression |
+| `GET /api/v1/audit` | Journal d'audit |
+| `GET /api/v1/metrics/stream` | Sparklines SSE |
+| `GET /api/v1/alerts/stream` | Alertes SSE |
+| `GET /api/v1/admin/sse/connections` | Connexions SSE, admin |
+| `POST /api/v1/agents/metrics` | Push agent |
+| `POST /api/v1/agents/alerts` | Alertes agent |
 
-| Asset | Description |
-|-------|-------------|
-| <img src="assets/readme/v1/red-team-flow.svg" alt="Red Team Flow - Kill Chain" style="pointer-events:none;user-select:none;"> | **Kill Chain** - Recon / Weaponization / Delivery / Exploitation / Installation / C2 / Actions |
-| <img src="assets/readme/v1/blue-team-detection.svg" alt="Blue Team Detection - Detection & Response" style="pointer-events:none;user-select:none;"> | **Detection & Response** - Collect / Enrich / Detect / Triage / Investigate / Respond / Recover |
-| <img src="assets/readme/v1/purple-team-loop.svg" alt="Purple Team Loop - Purple Loop" style="pointer-events:none;user-select:none;"> | **Purple Loop** - Shared Intel / Red TTPs / Blue Detections / Emulation-Validation-Hardening |
-| <img src="assets/readme/v1/mitre-mapping.svg" alt="MITRE Mapping - ATT&CK matrix coverage" style="pointer-events:none;user-select:none;"> | **MITRE ATT&CK** - Enterprise matrix coverage (covered / partial / gap) |
-| <img src="assets/readme/v1/observability-stack.svg" alt="Observability Stack - 4 pillars" style="pointer-events:none;user-select:none;"> | **Observability** - Metrics/Logs/Traces/Profiles / Grafana / Alerting / On-call |
-| <img src="assets/readme/v1/incident-response.svg" alt="Incident Response - IR Runbook" style="pointer-events:none;user-select:none;"> | **IR Runbook** - Prep / Detect / Contain / Eradicate / Recover / Lessons |
-| <img src="assets/readme/v1/developer-workflow.svg" alt="Developer Workflow - Secure SDLC" style="pointer-events:none;user-select:none;"> | **Secure SDLC** - Plan / Code / Review / Test / Secure / Deploy / Monitor / Learn |
-| <img src="assets/readme/v1/metrics-dashboard.svg" alt="Metrics Dashboard - KPIs" style="pointer-events:none;user-select:none;"> | **KPIs** - MTTR, MTTD, Coverage, Risk Score |
-| <img src="assets/readme/v1/contributors-graph.svg" alt="Contributors Graph - Community" style="pointer-events:none;user-select:none;"> | **Community** - Force-directed contributor graph by role |
-| <img src="assets/readme/v1/roadmap-timeline.svg" alt="Roadmap Timeline - Now/Next/Later" style="pointer-events:none;user-select:none;"> | **Roadmap** - Now / Next / Later with versioned milestones |
-| <img src="assets/readme/v1/faq-illustration.svg" alt="FAQ - Developer-friendly illustration" style="pointer-events:none;user-select:none;"> | **Support** - Developer-friendly FAQ illustration |
+Swagger n'est pas exposé dans cette version.
 
-## Monorepo Structure
+## Sécurité
 
-```
+- Mots de passe hachés avec scrypt, sel aléatoire, comparaison à temps constant, coût identique pour un compte inconnu.
+- JWT HS256, issuer et audience validés, expiration 12h.
+- Rate limit de 10 tentatives par minute sur le login, en mémoire.
+- RBAC quatre rôles, admin au-dessus des guards, opérateur et approbateur en correspondance exacte.
+- Manifestes JWS Ed25519, JWKS public, clés stockées en base.
+- Allowlist de survie fail-closed avant signature.
+- Audit des créations de policy, finalisations, déploiements, rollbacks et modifications d'allowlist.
+- `.env` généré localement, ignoré par git, permissions 0600.
+- Aucun secret, aucun log et aucune donnée locale n'est versionné.
+
+Le mot de passe de démonstration et les comptes seedés sont réservés au développement local.
+
+## Structure
+
+```text
 wafi-react/
 ├── apps/
-│   └── console/          # React admin console (Dashboard, Policies, Deploy Cockpit, Allowlist, Audit)
+│   └── console/          # React, Vite, Motion, scènes WebGL2
 ├── packages/
-│   ├── core/             # @wafi/core - Types, validation, hashing, diff, manifest signing
-│   ├── sdk/              # @wafi/sdk - Client SDK (manifest fetch, metrics push, JWS verify)
-│   ├── api/              # @wafi/api - Fastify REST API (policies, revisions, allowlist, audit, JWKS)
-│   ├── cli/              # @wafi/cli - wafi-ctl CLI (plan, deploy, rollback, status, keys)
-│   └── edge/             # @wafi/edge - Edge agent (RPZ sync, DoH/DoT, Edge challenge, metrics, health)
+│   ├── api/              # Fastify, Drizzle, auth, SSE, JWKS
+│   ├── core/             # Types, schémas, validation, compilateurs
+│   ├── sdk/              # SDK client et edge
+│   ├── cli/              # wafi-ctl
+│   └── edge/             # Agent RPZ, métriques, allowlist, health
 ├── docs/
-│   ├── assets/           # Logo, badges
-│   └── diagrams/         # Theme-agnostic architecture diagrams (01-06-*.svg)
-├── .github/workflows/    # CI (typecheck, build, test)
-└── package.json          # pnpm workspace root
+│   ├── assets/           # Logo, visuels de marque
+│   └── diagrams/         # Schémas d'architecture
+├── scripts/setup-env.sh  # Génération du .env local
+├── docker-compose.yml    # PostgreSQL 15
+└── .github/workflows/    # CI
 ```
 
-## Project Stats
+## Tests et CI
 
-| Metric | Value |
-|--------|-------|
-| **Packages** | 5 (core, sdk, api, cli, edge) |
-| **Tests** | 122 passing (core: 107, api: 8, edge: 7) |
-| **TypeScript** | Strict mode, zero `any` |
-| **CI** | GitHub Actions (typecheck + build + test) |
-| **License** | Proprietary |
+```bash
+pnpm test
+pnpm typecheck
+pnpm build
+```
+
+La suite couvre 122 tests : 107 core, 8 API, 7 edge. La CI construit le workspace avant le typecheck et les tests, car les imports de workspace passent par les fichiers `dist`.
+
+## Limites connues
+
+- Swagger et `/docs` ne sont pas exposés.
+- L'agent edge ne sait pas encore s'authentifier avec une clé API. Sans JWT, le sync allowlist renvoie 500 et `/ready` reste à 503. L'agent reste debout.
+- Le rollback WebAuthn est présent dans l'interface API mais pas implémenté. Le bouton du cockpit est désactivé.
+- Le formulaire de création de policy ne collecte que le nom, alors que l'API exige scopes, rules et allowlist complets. Utiliser l'API en attendant.
+- Plusieurs commandes CLI visent des routes non exposées.
+- OIDC n'est pas branché. Le login de développement utilise HS256.
+- `CORS_ORIGIN` n'est pas utilisé par l'API. La console passe par le proxy Vite.
+- Les listeners DoH et DoT et le challenge ne sont pas démarrés par l'agent actuel. Les compilateurs et le SDK les produisent.
+- L'agent edge écrit dans `/etc/wafi/zones` et nécessite les droits adaptés.
+- La télémétrie du cockpit attend un flux edge. Sans agent, les courbes restent en attente.
+- Les variables `SIGNING_PRIVATE_KEY` et `SIGNING_PUBLIC_KEY` ne sont pas lues par le code. Les clés réelles sont générées en base. Le validateur exige 64 caractères, une vraie clé publique Ed25519 en base64 en fait 60, le script génère donc des valeurs conformes mais décoratives.
 
 ## Roadmap
 
-- [ ] **Integration tests** : Parite dry-run / apply (RPZ, nftables, Worker, NGINX)
-- [ ] **Rollback E2E** : Scenario complet canary / active / TTL expiry / auto-rollback + WebAuthn rollback
-- [ ] **DoH/DoT bypass validation** : Anti-bypass (encrypted DNS blocking, edge challenge effectiveness)
-- [ ] **Multi-tenant** : Isolation stricte par tenant, JWKS rotation 24h grace
-- [ ] **CLI Completion** : Shell completions (bash, zsh, fish)
-- [ ] **Console** : WebAuthn enrollment UI, real-time diff preview, audit export
+- Authentification des agents par clé API avec stockage haché.
+- Éditeur de policy complet dans la console.
+- WebAuthn de bout en bout pour le rollback.
+- Swagger et schémas OpenAPI.
+- Alignement du CLI sur les routes réelles.
+- OIDC et politique de rotation des secrets.
+- Tests d'intégration API et parcours complet canary vers rollback.
 
-## Security
+## Contribuer et sécurité
 
-See [SECURITY.md](SECURITY.md) for responsible disclosure policy.
+Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour les branches, les commits et les gates de qualité.
+Voir [SECURITY.md](SECURITY.md) pour la divulgation responsable.
 
-**Security highlights:**
-- Signed manifests (JWS Ed25519) - agents verify via JWKS
-- WebAuthn rollback - double confirmation (hardware credential + typed keyword)
-- Survival allowlist - critical infra domains never blocked
-- RBAC - `viewer` / `operator` / `approver` / `admin`
-- Immutable audit log - all state-changing actions recorded
-- Key rotation - 24h grace period, automatic JWKS update
+Licence propriétaire. Voir [LICENSE](LICENSE).
 
-## License
-
-<img src="assets/readme/v1/license-badge.svg" alt="License - Proprietary" style="pointer-events:none;user-select:none;">
-
-Proprietary - see [LICENSE](LICENSE).
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for branch conventions, PR requirements, commit format, and code quality gates.
-
-<p align="center">
-  <sub>Built with care for Blue Teams running <strong>Iron Dome</strong> DNS architectures.</sub>
-  <br>
-  <sub>Star this repo if you find it useful!</sub>
-</p>
+<p align="center"><sub>Iron Dome · signed manifests · survival allowlist · zero downtime</sub></p>
