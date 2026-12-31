@@ -26,6 +26,15 @@
   <a href="https://github.com/0xk4rim-Wafi-React/wafi-react/security/policy"><img src="https://img.shields.io/badge/security-policy-ff4444?style=flat-square&logo=github" alt="Security Policy"></a>
   <a href="https://github.com/0xk4rim-Wafi-React/wafi-react/blob/main/CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square&logo=github" alt="PRs Welcome"></a>
   <a href="https://github.com/0xk4rim-Wafi-React/wafi-react/discussions"><img src="https://img.shields.io/badge/discussions-open-blue?style=flat-square&logo=github" alt="Discussions"></a>
+  <img align="right" src="docs/assets/wafi-react-blue-teaming-logo-transparent.png" alt="Blue Teaming" width="120">
+  <a href="https://fastify.io/"><img src="https://img.shields.io/badge/fastify-4.x-000000?style=flat-square&logo=fastify" alt="Fastify"></a>
+  <a href="https://react.dev/"><img src="https://img.shields.io/badge/react-18-61dafb?style=flat-square&logo=react" alt="React"></a>
+  <a href="https://vitest.dev/"><img src="https://img.shields.io/badge/tested%20with-vitest-6e9c13?style=flat-square&logo=vitest" alt="Vitest"></a>
+  <a href="https://zod.dev/"><img src="https://img.shields.io/badge/validated%20with-zod-3e67b1?style=flat-square&logo=zod" alt="Zod"></a>
+  <br>
+  <a href="https://github.com/0xk4rim-Wafi-React/wafi-react/security/policy"><img src="https://img.shields.io/badge/security-policy-ff4444?style=flat-square&logo=github" alt="Security Policy"></a>
+  <a href="https://github.com/0xk4rim-Wafi-React/wafi-react/blob/main/CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square&logo=github" alt="PRs Welcome"></a>
+  <a href="https://github.com/0xk4rim-Wafi-React/wafi-react/discussions"><img src="https://img.shields.io/badge/discussions-open-blue?style=flat-square&logo=github" alt="Discussions"></a>
 </p>
 
 <h1 align="center">Wafi-React</h1>
