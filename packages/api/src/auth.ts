@@ -122,6 +122,8 @@ export async function registerAuth(app: FastifyInstance) {
       if (!request.user) {
         throw new Error('Authentication required') // Simplified - use proper error in production
       }
+      // Admin is the top role and satisfies every role guard.
+      if (request.user.role === 'admin') return
       if (!roles.includes(request.user.role)) {
         throw new Error(`Requires one of: ${roles.join(', ')}`)
       }

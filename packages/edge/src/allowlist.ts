@@ -17,8 +17,12 @@ let lastSync = 0
 export async function startAllowlistSync(): Promise<void> {
   console.log('📋 Starting allowlist sync...')
 
-  // Initial sync
-  await syncAllowlist()
+  // Initial sync: a transient API failure must not kill the agent.
+  try {
+    await syncAllowlist()
+  } catch (error) {
+    console.error('❌ Initial allowlist sync failed:', error)
+  }
 
   // Periodic sync
   setInterval(async () => {
