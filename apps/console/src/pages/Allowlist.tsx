@@ -100,12 +100,13 @@ export function Allowlist() {
 
   return (
     <div className="allowlist-page">
-      <header className="flex items-center justify-between mb-6">
+      <header className="page-hero">
         <div>
-          <h1 className="text-2xl font-bold">Survival Allowlist</h1>
-          <p className="text-secondary mt-1">Critical infrastructure domains that must never be blocked</p>
+          <p className="eyebrow">Survival</p>
+          <h1 className="page-title">Allowlist</h1>
+          <p className="page-sub">Critical infrastructure that must never be blocked, enforced before any rule.</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="hero-chips">
           <button className="px-4 py-2 border border rounded text-sm hover:bg-tertiary transition-colors" onClick={handleSync} disabled={syncing}>
             {syncing ? '🔄 Syncing...' : '🔄 Sync from Git'}
           </button>
