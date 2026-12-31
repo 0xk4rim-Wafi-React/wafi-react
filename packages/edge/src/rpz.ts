@@ -41,8 +41,12 @@ let lastManifestHash = ''
 export async function startRPZSync(): Promise<void> {
   console.log('🔄 Starting RPZ sync...')
 
-  // Initial sync
-  await syncRPZ()
+  // Initial sync: a transient API failure must not kill the agent.
+  try {
+    await syncRPZ()
+  } catch (error) {
+    console.error('❌ Initial RPZ sync failed:', error)
+  }
 
   // Periodic sync
   setInterval(async () => {

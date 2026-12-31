@@ -1,6 +1,7 @@
 // wafi-react-api - Fastify backend entry point
 // Control plane: policies, scopes, revisions, manifest signing, SSE metrics.
 
+import 'dotenv/config'
 import Fastify from 'fastify'
 import { config } from './config.js'
 import { registerRoutes } from './routes.js'
