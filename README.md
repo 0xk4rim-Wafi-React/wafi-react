@@ -37,7 +37,7 @@
   <img src="https://img.shields.io/badge/discussions-open-blue?style=flat-square&logo=github" alt="Discussions">
 </p>
 
-<h1 align="center">Wafi-React <img src="docs/assets/wafi-react-blue-teaming-logo-transparent.png" alt="Blue Teaming" width="100" align="right"></h1>
+<h1 align="center">Wafi-React <img src="docs/assets/wafi-react-blue-teaming-logo-transparent.png" alt="Blue Teaming" width="100" align="right" style="pointer-events:none;user-select:none;"></h1>
 
 <p align="center">
   <strong>Declarative DNS firewall with survival allowlist, signed JWS manifests &amp; zero-downtime deployment.</strong>
