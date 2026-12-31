@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/wafi-react-lockup.svg">
-    <img src="docs/assets/wafi-react-lockup.svg" alt="Wafi-React" width="320">
+    <img src="docs/assets/wafi-react-lockup.svg" alt="Wafi-React" width="320" style="pointer-events:none;user-select:none;">
   </picture>
 </p>
 
@@ -49,9 +49,9 @@
 
 |  |  |
 |---|---|
-| <img src="assets/readme/v1/hero-banner.svg" alt="WAFI Platform - Red/Blue/Purple Team unified security operations"> | **WAFI Platform** - Red/Blue/Purple Team unified security operations |
-| <img src="assets/readme/v1/architecture-overview.svg" alt="System Architecture - C4 Level 2 view"> | **System Architecture** - C4 Level 2 view (API, Workers, DB, Queue, Cache, Proxy, externals) |
-| <img src="assets/readme/v1/threat-model.svg" alt="Threat Model - STRIDE x MITRE matrix with controls & residual risk"> | **Threat Model** - STRIDE x MITRE matrix with controls & residual risk |
+| <img src="assets/readme/v1/hero-banner.svg" alt="WAFI Platform - Red/Blue/Purple Team unified security operations" style="pointer-events:none;user-select:none;"> | **WAFI Platform** - Red/Blue/Purple Team unified security operations |
+| <img src="assets/readme/v1/architecture-overview.svg" alt="System Architecture - C4 Level 2 view" style="pointer-events:none;user-select:none;"> | **System Architecture** - C4 Level 2 view (API, Workers, DB, Queue, Cache, Proxy, externals) |
+| <img src="assets/readme/v1/threat-model.svg" alt="Threat Model - STRIDE x MITRE matrix with controls & residual risk" style="pointer-events:none;user-select:none;"> | **Threat Model** - STRIDE x MITRE matrix with controls & residual risk |
 
 ## Vue d'ensemble
 
@@ -69,7 +69,7 @@
 
 |  |  |
 |---|---|
-| <img src="docs/diagrams/01-high-level-architecture.svg" alt="Iron Dome Architecture - 4-layer defense"> | <img src="assets/readme/v1/architecture-overview.svg" alt="WAFI Architecture Overview - C4 platform architecture"> |
+| <img src="docs/diagrams/01-high-level-architecture.svg" alt="Iron Dome Architecture - 4-layer defense" style="pointer-events:none;user-select:none;"> | <img src="assets/readme/v1/architecture-overview.svg" alt="WAFI Architecture Overview - C4 platform architecture" style="pointer-events:none;user-select:none;"> |
 
 *Left: Iron Dome 4-layer defense. Right: WAFI platform C4 architecture.*
 
@@ -90,7 +90,7 @@
 
 |  |  |
 |---|---|
-| <img src="docs/diagrams/02-deployment-pipeline.svg" alt="Deployment Pipeline - operational pipeline"> | <img src="assets/readme/v1/ci-cd-pipeline.svg" alt="CI/CD Pipeline - secure pipeline with security gates"> |
+| <img src="docs/diagrams/02-deployment-pipeline.svg" alt="Deployment Pipeline - operational pipeline" style="pointer-events:none;user-select:none;"> | <img src="assets/readme/v1/ci-cd-pipeline.svg" alt="CI/CD Pipeline - secure pipeline with security gates" style="pointer-events:none;user-select:none;"> |
 
 *Left: Operational deployment pipeline. Right: Secure CI/CD pipeline with security gates.*
 
@@ -114,13 +114,13 @@ stateDiagram-v2
 | **ACTIVE** | Approbateur promouvt - enforcement global | Approver required | Active revision |
 | **ROLLED_BACK** | WebAuthn + mot-cle ROLLBACK - retour revision N-1 instantane | WebAuthn + keyword | Previous revision |
 
-<img src="docs/diagrams/06-rollback-flow.svg" alt="Rollback Flow - instant rollback mechanism">
+<img src="docs/diagrams/06-rollback-flow.svg" alt="Rollback Flow - instant rollback mechanism" style="pointer-events:none;user-select:none;">
 
 ## Concept : Par Perimetre (Predefined Perimeters)
 
 |  |  |
 |---|---|
-| <img src="docs/diagrams/03-perimetric-policies.svg" alt="Perimetric Policies - policy compilation"> | <img src="assets/readme/v1/compliance-framework.svg" alt="Compliance Framework - frameworks mapping"> |
+| <img src="docs/diagrams/03-perimetric-policies.svg" alt="Perimetric Policies - policy compilation" style="pointer-events:none;user-select:none;"> | <img src="assets/readme/v1/compliance-framework.svg" alt="Compliance Framework - frameworks mapping" style="pointer-events:none;user-select:none;"> |
 
 *Left: Perimetric policy compilation. Right: Compliance frameworks mapping (ISO 27001, SOC 2, NIS2, GDPR, PCI-DSS, FedRAMP).*
 
@@ -133,7 +133,7 @@ Une **policy unique** se compile en **artefacts par perimetre** - chaque perimet
 | `lab-dmz` | Edge | Challenge + observabilite | Edge JS challenge |
 | `workstations-vrf` | VRF | Lockdown + egress strict | nftables + Edge |
 
-<img src="docs/diagrams/05-survival-allowlist.svg" alt="Survival Allowlist - 6 critical types never blocked">
+<img src="docs/diagrams/05-survival-allowlist.svg" alt="Survival Allowlist - 6 critical types never blocked" style="pointer-events:none;user-select:none;">
 
 **6 types critiques** (jamais bloques) :
 - DNS - resolveurs, racines
@@ -147,7 +147,7 @@ Une **policy unique** se compile en **artefacts par perimetre** - chaque perimet
 
 |  |  |
 |---|---|
-| <img src="docs/diagrams/04-fanout-sync.svg" alt="Fanout Sync - multi-target compilation fanout"> | <img src="assets/readme/v1/secrets-management.svg" alt="Secrets Management - Vault, rotation, audit, break-glass"> |
+| <img src="docs/diagrams/04-fanout-sync.svg" alt="Fanout Sync - multi-target compilation fanout" style="pointer-events:none;user-select:none;"> | <img src="assets/readme/v1/secrets-management.svg" alt="Secrets Management - Vault, rotation, audit, break-glass" style="pointer-events:none;user-select:none;"> |
 
 *Left: Multi-target compilation fanout. Right: Secrets management (Vault, rotation, audit, break-glass).*
 
@@ -193,17 +193,17 @@ cd packages/edge && TENANT_ID=xxx API_KEY=xxx pnpm dev
 
 | Asset | Description |
 |-------|-------------|
-| <img src="assets/readme/v1/red-team-flow.svg" alt="Red Team Flow - Kill Chain"> | **Kill Chain** - Recon / Weaponization / Delivery / Exploitation / Installation / C2 / Actions |
-| <img src="assets/readme/v1/blue-team-detection.svg" alt="Blue Team Detection - Detection & Response"> | **Detection & Response** - Collect / Enrich / Detect / Triage / Investigate / Respond / Recover |
-| <img src="assets/readme/v1/purple-team-loop.svg" alt="Purple Team Loop - Purple Loop"> | **Purple Loop** - Shared Intel / Red TTPs / Blue Detections / Emulation-Validation-Hardening |
-| <img src="assets/readme/v1/mitre-mapping.svg" alt="MITRE Mapping - ATT&CK matrix coverage"> | **MITRE ATT&CK** - Enterprise matrix coverage (covered / partial / gap) |
-| <img src="assets/readme/v1/observability-stack.svg" alt="Observability Stack - 4 pillars"> | **Observability** - Metrics/Logs/Traces/Profiles / Grafana / Alerting / On-call |
-| <img src="assets/readme/v1/incident-response.svg" alt="Incident Response - IR Runbook"> | **IR Runbook** - Prep / Detect / Contain / Eradicate / Recover / Lessons |
-| <img src="assets/readme/v1/developer-workflow.svg" alt="Developer Workflow - Secure SDLC"> | **Secure SDLC** - Plan / Code / Review / Test / Secure / Deploy / Monitor / Learn |
-| <img src="assets/readme/v1/metrics-dashboard.svg" alt="Metrics Dashboard - KPIs"> | **KPIs** - MTTR, MTTD, Coverage, Risk Score |
-| <img src="assets/readme/v1/contributors-graph.svg" alt="Contributors Graph - Community"> | **Community** - Force-directed contributor graph by role |
-| <img src="assets/readme/v1/roadmap-timeline.svg" alt="Roadmap Timeline - Now/Next/Later"> | **Roadmap** - Now / Next / Later with versioned milestones |
-| <img src="assets/readme/v1/faq-illustration.svg" alt="FAQ - Developer-friendly illustration"> | **Support** - Developer-friendly FAQ illustration |
+| <img src="assets/readme/v1/red-team-flow.svg" alt="Red Team Flow - Kill Chain" style="pointer-events:none;user-select:none;"> | **Kill Chain** - Recon / Weaponization / Delivery / Exploitation / Installation / C2 / Actions |
+| <img src="assets/readme/v1/blue-team-detection.svg" alt="Blue Team Detection - Detection & Response" style="pointer-events:none;user-select:none;"> | **Detection & Response** - Collect / Enrich / Detect / Triage / Investigate / Respond / Recover |
+| <img src="assets/readme/v1/purple-team-loop.svg" alt="Purple Team Loop - Purple Loop" style="pointer-events:none;user-select:none;"> | **Purple Loop** - Shared Intel / Red TTPs / Blue Detections / Emulation-Validation-Hardening |
+| <img src="assets/readme/v1/mitre-mapping.svg" alt="MITRE Mapping - ATT&CK matrix coverage" style="pointer-events:none;user-select:none;"> | **MITRE ATT&CK** - Enterprise matrix coverage (covered / partial / gap) |
+| <img src="assets/readme/v1/observability-stack.svg" alt="Observability Stack - 4 pillars" style="pointer-events:none;user-select:none;"> | **Observability** - Metrics/Logs/Traces/Profiles / Grafana / Alerting / On-call |
+| <img src="assets/readme/v1/incident-response.svg" alt="Incident Response - IR Runbook" style="pointer-events:none;user-select:none;"> | **IR Runbook** - Prep / Detect / Contain / Eradicate / Recover / Lessons |
+| <img src="assets/readme/v1/developer-workflow.svg" alt="Developer Workflow - Secure SDLC" style="pointer-events:none;user-select:none;"> | **Secure SDLC** - Plan / Code / Review / Test / Secure / Deploy / Monitor / Learn |
+| <img src="assets/readme/v1/metrics-dashboard.svg" alt="Metrics Dashboard - KPIs" style="pointer-events:none;user-select:none;"> | **KPIs** - MTTR, MTTD, Coverage, Risk Score |
+| <img src="assets/readme/v1/contributors-graph.svg" alt="Contributors Graph - Community" style="pointer-events:none;user-select:none;"> | **Community** - Force-directed contributor graph by role |
+| <img src="assets/readme/v1/roadmap-timeline.svg" alt="Roadmap Timeline - Now/Next/Later" style="pointer-events:none;user-select:none;"> | **Roadmap** - Now / Next / Later with versioned milestones |
+| <img src="assets/readme/v1/faq-illustration.svg" alt="FAQ - Developer-friendly illustration" style="pointer-events:none;user-select:none;"> | **Support** - Developer-friendly FAQ illustration |
 
 ## Monorepo Structure
 
@@ -257,7 +257,7 @@ See [SECURITY.md](SECURITY.md) for responsible disclosure policy.
 
 ## License
 
-<img src="assets/readme/v1/license-badge.svg" alt="License - Proprietary">
+<img src="assets/readme/v1/license-badge.svg" alt="License - Proprietary" style="pointer-events:none;user-select:none;">
 
 Proprietary - see [LICENSE](LICENSE).
 
