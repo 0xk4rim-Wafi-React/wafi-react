@@ -9,6 +9,8 @@ import { rollbackCommand } from './commands/rollback.js'
 import { statusCommand } from './commands/status.js'
 import { allowlistCommand } from './commands/allowlist.js'
 import { keysCommand } from './commands/keys.js'
+import { loginCommand } from './commands/login.js'
+import { agentKeyCommand } from './commands/agent-key.js'
 
 const program = new Command()
 
@@ -33,6 +35,8 @@ program.addCommand(rollbackCommand)
 program.addCommand(statusCommand)
 program.addCommand(allowlistCommand)
 program.addCommand(keysCommand)
+program.addCommand(loginCommand)
+program.addCommand(agentKeyCommand)
 
 program.parseAsync(process.argv).catch(err => {
   console.error('❌', err.message)

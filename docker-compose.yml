@@ -8,8 +8,18 @@ x-api-environment: &api-environment
   LOG_LEVEL: info
   DATABASE_URL: postgresql://wafi:wafi@db:5432/wafi
   JWT_SECRET: ${JWT_SECRET:-local-demo-only-change-me-please-32chars}
+  JWT_SECRET_PREVIOUS: ${JWT_SECRET_PREVIOUS:-}
   JWT_ISSUER: wafi-react
   JWT_AUDIENCE: wafi-react-api
+  # OIDC is opt-in. Uncomment and set every value to enable SSO.
+  # OIDC_DISCOVERY_URL: https://idp.example.com
+  # OIDC_CLIENT_ID: wafi-console
+  # OIDC_CLIENT_SECRET: change-me
+  # OIDC_REDIRECT_URI: http://localhost:5173/oidc/callback
+  # OIDC_SCOPES: openid profile email
+  WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID:-localhost}
+  WEBAUTHN_RP_NAME: ${WEBAUTHN_RP_NAME:-Wafi React}
+  WEBAUTHN_ORIGIN: ${WEBAUTHN_ORIGIN:-http://localhost:5173}
   SIGNING_KEY_KID: wafi-1
   SIGNING_PRIVATE_KEY: ${SIGNING_PRIVATE_KEY:-0000000000000000000000000000000000000000000000000000000000000000}
   SIGNING_PUBLIC_KEY: ${SIGNING_PUBLIC_KEY:-0000000000000000000000000000000000000000000000000000000000000000}

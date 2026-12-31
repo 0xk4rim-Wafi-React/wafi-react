@@ -36,8 +36,8 @@ export async function startAllowlistSync(): Promise<void> {
 
 async function syncAllowlist(): Promise<void> {
   try {
-    const response = await fetch(`${config.API_URL}/api/v1/allowlist`, {
-      headers: { 'Authorization': `Bearer ${config.API_KEY}` }
+    const response = await fetch(`${config.API_URL}/api/v1/agents/allowlist`, {
+      headers: { 'X-API-Key': config.API_KEY }
     })
 
     if (!response.ok) {

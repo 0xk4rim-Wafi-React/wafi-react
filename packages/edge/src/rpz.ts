@@ -60,8 +60,8 @@ export async function startRPZSync(): Promise<void> {
 
 async function syncRPZ(): Promise<void> {
   // Fetch manifest from API
-  const response = await fetch(`${config.API_URL}/api/v1/manifest?domain=${config.RPZ_ZONES}&key=${config.API_KEY}`, {
-    headers: { 'Accept': 'application/json' }
+  const response = await fetch(`${config.API_URL}/api/v1/manifest?domain=${encodeURIComponent(config.RPZ_ZONES)}`, {
+    headers: { 'Accept': 'application/json', 'X-API-Key': config.API_KEY }
   })
 
   if (!response.ok) {
@@ -131,7 +131,7 @@ export function generateRPZZones(manifest: ManifestPayload): RPZZone[] {
 }
 
 async function writeZoneFiles(zones: RPZZone[]): Promise<void> {
-  const zoneDir = '/etc/wafi/zones'
+  const zoneDir = config.RPZ_ZONE_DIR
   await fs.promises.mkdir(zoneDir, { recursive: true })
 
   for (const zone of zones) {

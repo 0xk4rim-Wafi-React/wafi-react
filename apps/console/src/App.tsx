@@ -5,6 +5,7 @@ import { Layout } from './components/Layout'
 import { Scene } from './components/Scene'
 import { BootOverlay } from './components/BootOverlay'
 import { Login } from './pages/Login'
+import { OidcCallback } from './pages/OidcCallback'
 import { Dashboard } from './pages/Dashboard'
 import { Policies } from './pages/Policies'
 import { PolicyDetail } from './pages/PolicyDetail'
@@ -29,6 +30,7 @@ export function App() {
       <BootOverlay />
       <Routes>
         <Route path="/login" element={<Login />} />
+      <Route path="/oidc/callback" element={<OidcCallback />} />
         <Route path="/" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="dashboard" element={<Dashboard />} />

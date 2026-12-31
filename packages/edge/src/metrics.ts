@@ -41,8 +41,8 @@ export async function startMetricsPush(): Promise<void> {
 
 async function fetchCurrentRevision(): Promise<void> {
   try {
-    const response = await fetch(`${config.API_URL}/api/v1/policies/current`, {
-      headers: { 'Authorization': `Bearer ${config.API_KEY}` }
+    const response = await fetch(`${config.API_URL}/api/v1/agents/policy`, {
+      headers: { 'X-API-Key': config.API_KEY }
     })
     if (response.ok) {
       const policy = await response.json()
@@ -113,7 +113,7 @@ async function flushMetrics(): Promise<void> {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${config.API_KEY}`
+        'X-API-Key': config.API_KEY
       },
       body: JSON.stringify(payload)
     })

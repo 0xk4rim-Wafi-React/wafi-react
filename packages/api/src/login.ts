@@ -9,6 +9,7 @@ import { eq, sql } from 'drizzle-orm'
 import { db } from './db.js'
 import { users } from './schema.js'
 import { config } from './config.js'
+import { normalizeWebAuthnCredentials } from './credentials.js'
 
 // ============================================================================
 // Password hashing (scrypt, no external dependency)
@@ -81,17 +82,32 @@ const LoginInputSchema = z.object({
   tenantId: z.string().uuid().optional()
 })
 
-function toPublicUser(user: typeof users.$inferSelect) {
+export function toPublicUser(user: typeof users.$inferSelect) {
   return {
     id: user.id,
     tenantId: user.tenantId,
     email: user.email,
     name: user.name,
     role: user.role,
-    webauthnCredentials: user.webauthnCredentials,
+    webauthnCredentials: normalizeWebAuthnCredentials(user.webauthnCredentials),
     createdAt: user.createdAt,
     updatedAt: user.updatedAt
   }
+}
+
+export async function issueAccessToken(user: typeof users.$inferSelect): Promise<string> {
+  return new SignJWT({
+    tenant_id: user.tenantId,
+    role: user.role,
+    email: user.email
+  })
+    .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+    .setSubject(user.id)
+    .setIssuer(config.JWT_ISSUER)
+    .setAudience(config.JWT_AUDIENCE)
+    .setIssuedAt()
+    .setExpirationTime(TOKEN_TTL)
+    .sign(new TextEncoder().encode(config.JWT_SECRET))
 }
 
 export async function registerLoginRoutes(app: FastifyInstance): Promise<void> {
@@ -126,19 +142,7 @@ export async function registerLoginRoutes(app: FastifyInstance): Promise<void> {
       return reply.code(401).send({ error: 'Invalid email or password' })
     }
 
-    const token = await new SignJWT({
-      tenant_id: user.tenantId,
-      role: user.role,
-      email: user.email
-    })
-      .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
-      .setSubject(user.id)
-      .setIssuer(config.JWT_ISSUER)
-      .setAudience(config.JWT_AUDIENCE)
-      .setIssuedAt()
-      .setExpirationTime(TOKEN_TTL)
-      .sign(new TextEncoder().encode(config.JWT_SECRET))
-
+    const token = await issueAccessToken(user)
     return { token, user: toPublicUser(user) }
   })
 

@@ -4,13 +4,15 @@
 import { Command } from 'commander'
 import { config } from '../config.js'
 import { apiRequest } from '../utils/api.js'
-import { promptWebAuthn } from '../utils/webauthn.js'
 
 export const rollbackCommand = new Command('rollback')
   .description('Atomic rollback with double confirmation (WebAuthn + keyword)')
   .requiredOption('--rev <id>', 'Revision ID to rollback')
   .requiredOption('--target <id>', 'Target revision ID (N-1)')
+  .option('--policy <id>', 'Policy ID (defaults to the current policy)')
   .requiredOption('--confirm <keyword>', 'Confirmation keyword (must be ROLLBACK)')
+  .option('--credential <id>', 'WebAuthn credential ID')
+  .option('--webauthn-token <token>', 'Short-lived WebAuthn token from the console')
   .option('--webauthn', 'Use WebAuthn for approval', true)
   .action(async (options) => {
     if (options.confirm !== 'ROLLBACK') {
@@ -23,20 +25,23 @@ export const rollbackCommand = new Command('rollback')
     console.log(`🔐 Confirmation: ${options.confirm}`)
 
     try {
-      // WebAuthn verification
-      let credentialId = ''
-      if (options.webauthn) {
-        console.log('🔑 Waiting for WebAuthn authentication...')
-        credentialId = await promptWebAuthn()
-        console.log(`✅ WebAuthn verified: ${credentialId}`)
+      const credentialId = options.credential
+      const webauthnToken = options.webauthnToken || process.env.WAFI_WEBAUTHN_TOKEN
+      if (!credentialId || !webauthnToken) {
+        console.error('❌ WebAuthn is required. Run the assertion from the console, then pass --credential and --webauthn-token.')
+        process.exit(1)
       }
 
-      const result = await apiRequest('POST', `/api/v1/policies/current/rollback`, {
+      const policy = options.policy
+        ? { id: options.policy }
+        : await apiRequest('GET', '/api/v1/policies/current')
+
+      const result = await apiRequest('POST', `/api/v1/policies/${policy.id}/rollback`, {
         revisionId: options.rev,
         targetRevisionId: options.target,
         confirmKeyword: options.confirm,
         webauthnCredentialId: credentialId,
-        assertion: {} // WebAuthn assertion would go here
+        webauthnToken
       })
 
       console.log(`✅ Rollback complete: ${result.rolledBackTo}`)

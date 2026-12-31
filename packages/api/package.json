@@ -15,7 +15,8 @@
     "db:generate": "drizzle-kit generate:pg",
     "db:push": "drizzle-kit push:pg",
     "db:seed": "tsx scripts/seed.ts",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "db:agent-key": "tsx scripts/create-agent-key.ts"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
@@ -30,12 +31,15 @@
     "@fastify/jwt": "^8.0.0",
     "@fastify/rate-limit": "^9.0.0",
     "@fastify/sensible": "^5.0.0",
-    "drizzle-orm": "^0.29.0",
+    "@fastify/swagger": "^8.15.0",
+    "@fastify/swagger-ui": "^2.1.0",
+    "@simplewebauthn/server": "^14.2.1",
     "dotenv": "^16.4.0",
+    "drizzle-orm": "^0.29.0",
     "fastify": "^4.26.0",
     "jose": "^5.2.0",
     "postgres": "^3.4.0",
-    "zod": "^3.22.0",
-    "wafi-react-core": "workspace:*"
+    "wafi-react-core": "workspace:*",
+    "zod": "^3.22.0"
   }
 }

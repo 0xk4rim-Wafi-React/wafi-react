@@ -313,20 +313,39 @@ curl -s -X POST http://localhost:3000/api/v1/auth/login \
 | `GET /.well-known/jwks.json` | Clés publiques Ed25519 |
 | `POST /api/v1/auth/login` | Login email et mot de passe, renvoie un JWT |
 | `GET /api/v1/auth/me` | Profil de la session |
-| `GET /api/v1/manifest?domain=&key=` | Manifeste courant pour un agent |
+| `GET /api/v1/auth/oidc/config` | Paramètres SSO pour la console |
+| `POST /api/v1/auth/oidc/exchange` | Échange du code OIDC avec PKCE |
+| `POST /api/v1/auth/webauthn/register/options` | Défi d'enregistrement d'une clé |
+| `POST /api/v1/auth/webauthn/register/verify` | Enregistrement de la clé |
+| `POST /api/v1/auth/webauthn/authenticate/options` | Défi d'assertion |
+| `POST /api/v1/auth/webauthn/authenticate/verify` | Jeton court pour le rollback |
+| `GET /api/v1/manifest` | Manifeste courant pour un agent, clé API requise |
+| `GET /api/v1/agents/policy` | Policy active pour un agent, clé API requise |
+| `GET /api/v1/agents/allowlist` | Allowlist pour un agent, clé API requise |
 | `GET /api/v1/policies` | Liste des policies du tenant |
 | `POST /api/v1/policies` | Création avec scopes, rules et allowlist |
+| `GET /api/v1/policies/current` | Policy la plus récente |
 | `GET /api/v1/policies/:id` | Détail |
 | `PATCH /api/v1/policies/:id` | Mise à jour d'un draft |
 | `DELETE /api/v1/policies/:id` | Suppression admin |
 | `GET /api/v1/policies/:id/diff` | Diff des règles |
+| `GET /api/v1/policies/:id/revisions` | Historique des révisions |
+| `GET /api/v1/revisions/:id` | Détail d'une révision |
+| `POST /api/v1/policies/:id/validate` | Validation sans écriture |
 | `POST /api/v1/policies/:id/finalize` | Validation, signature, plan figé |
 | `POST /api/v1/policies/:id/deploy-canary` | Canary |
 | `POST /api/v1/policies/:id/promote-global` | Activation globale |
-| `POST /api/v1/policies/:id/rollback` | Rollback, WebAuthn attendu |
+| `POST /api/v1/policies/:id/rollback` | Rollback avec jeton WebAuthn |
 | `GET /api/v1/allowlist` | Allowlist du tenant |
 | `POST /api/v1/allowlist` | Ajout |
+| `PATCH /api/v1/allowlist/:id` | Mise à jour |
+| `POST /api/v1/allowlist/sync` | Synchronisation |
 | `DELETE /api/v1/allowlist/:id` | Suppression |
+| `GET /api/v1/admin/api-keys` | Liste des clés agent, admin |
+| `POST /api/v1/admin/api-keys` | Création, secret affiché une fois |
+| `DELETE /api/v1/admin/api-keys/:id` | Révocation immédiate |
+| `GET /api/v1/admin/keys` | Clés de signature, admin |
+| `POST /api/v1/admin/keys/rotate` | Rotation avec période de grâce |
 | `GET /api/v1/audit` | Journal d'audit |
 | `GET /api/v1/metrics/stream` | Sparklines SSE |
 | `GET /api/v1/alerts/stream` | Alertes SSE |
@@ -334,17 +353,21 @@ curl -s -X POST http://localhost:3000/api/v1/auth/login \
 | `POST /api/v1/agents/metrics` | Push agent |
 | `POST /api/v1/agents/alerts` | Alertes agent |
 
-Swagger n'est pas exposé dans cette version.
+La documentation OpenAPI est servie sur `/docs`, le document brut sur `/docs/json`. Les agents s'authentifient avec `X-API-Key` ou `Authorization: Bearer wafi_live_...`, jamais avec un JWT utilisateur.
 
 ## Sécurité
 
 - Mots de passe hachés avec scrypt, sel aléatoire, comparaison à temps constant, coût identique pour un compte inconnu.
-- JWT HS256, issuer et audience validés, expiration 12h.
+- JWT HS256, issuer et audience validés, expiration 12h, rotation possible via `JWT_SECRET_PREVIOUS`.
 - Rate limit de 10 tentatives par minute sur le login, en mémoire.
 - RBAC quatre rôles, admin au-dessus des guards, opérateur et approbateur en correspondance exacte.
-- Manifestes JWS Ed25519, JWKS public, clés stockées en base.
+- Clés agent `wafi_live_...` stockées uniquement en SHA-256, préfixe public, révocation immédiate et `last_used_at`.
+- WebAuthn pour le rollback, défi à usage unique de cinq minutes, jeton court lié au compte, au tenant et à la crédential.
+- OIDC authorization code avec PKCE, state et nonce vérifiés, mapping sur un compte local existant.
+- Manifestes JWS Ed25519, JWKS public, clés stockées en base, rotation avec période de grâce.
 - Allowlist de survie fail-closed avant signature.
-- Audit des créations de policy, finalisations, déploiements, rollbacks et modifications d'allowlist.
+- Audit des créations de policy, finalisations, déploiements, rollbacks, clés agent et rotations.
+- Swagger et Swagger UI sur `/docs`, sans exposer de secret.
 - `.env` généré localement, ignoré par git, permissions 0600.
 - Aucun secret, aucun log et aucune donnée locale n'est versionné.
 
@@ -378,6 +401,20 @@ wafi-react/
 └── .github/workflows/    # CI
 ```
 
+## CLI
+
+```bash
+pnpm build
+T=$(node packages/cli/dist/index.js login)          # JWT admin de démonstration
+node packages/cli/dist/index.js plan --dry-run --policy-id <id> --token "$T"
+node packages/cli/dist/index.js deploy --policy <id> --revision <id> --canary --token "$T"
+node packages/cli/dist/index.js agent-key --name edge-lab --token "$T"
+node packages/cli/dist/index.js rollback --policy <id> --rev <id> --target <id> \
+  --confirm ROLLBACK --credential <id> --webauthn-token "$WAFI_WEBAUTHN_TOKEN" --token "$T"
+```
+
+Le rollback CLI réutilise le jeton court produit par l'assertion WebAuthn du cockpit. `agent-key` affiche le secret une seule fois.
+
 ## Tests et CI
 
 ```bash
@@ -386,29 +423,26 @@ pnpm typecheck
 pnpm build
 ```
 
-La suite couvre 122 tests : 107 core, 8 API, 7 edge. La CI construit le workspace avant le typecheck et les tests, car les imports de workspace passent par les fichiers `dist`. Un job Install smoke démarre PostgreSQL, exécute `pnpm bootstrap`, vérifie la santé de l'API et un login réel. Un job Docker construit les images et teste le login via le proxy de la console. La CI vérifie aussi l'absence de tiret cadratin dans les fichiers et les messages de commit, de chemin local absolu et de fichier `.env` suivi par git.
+La suite couvre 132 tests : 107 core, 18 API, 7 edge. Un job Journey démarre PostgreSQL, bootstrap la base, lance l'API et exécute le parcours complet création, validation, finalisation, canary, promotion, rollback WebAuthn, clé agent et rotation de clé. La CI construit le workspace avant le typecheck et les tests, car les imports de workspace passent par les fichiers `dist`. Un job Install smoke démarre PostgreSQL, exécute `pnpm bootstrap`, vérifie la santé de l'API et un login réel. Un job Docker construit les images et teste le login via le proxy de la console. La CI vérifie aussi l'absence de tiret cadratin dans les fichiers et les messages de commit, de chemin local absolu et de fichier `.env` suivi par git.
 
 ## Limites connues
 
 > [!NOTE]
 > Cette version est une base de travail assumée. Les limites ci-dessous sont documentées, pas masquées.
 
-- Swagger et `/docs` ne sont pas exposés.
-- L'agent edge ne sait pas encore s'authentifier avec une clé API. Sans JWT, le sync allowlist renvoie 500 et `/ready` reste à 503. L'agent reste debout.
-- Le rollback WebAuthn est présent dans l'interface API mais pas implémenté. Le bouton du cockpit est désactivé.
-- Le formulaire de création de policy ne collecte que le nom, alors que l'API exige scopes, rules et allowlist complets. Utiliser l'API en attendant.
-- Plusieurs commandes CLI visent des routes non exposées.
-- OIDC n'est pas branché. Le login de développement utilise HS256.
-- `CORS_ORIGIN` n'est pas utilisé par l'API. La console passe par le proxy Vite.
+- OIDC nécessite un fournisseur externe. Le dépôt ne livre pas d'IdP de démonstration.
+- WebAuthn exige `localhost` ou HTTPS. Le rollback refuse une assertion absente ou expirée.
+- Le jeton WebAuthn est valable cinq minutes. Il est lié au compte, au tenant et à la crédential, mais reste un porteur à durée courte.
+- `CORS_ORIGIN` sert à construire l'URL de callback OIDC. La console passe par le proxy Vite ou NGINX.
 - Les listeners DoH et DoT et le challenge ne sont pas démarrés par l'agent actuel. Les compilateurs et le SDK les produisent.
-- L'agent edge écrit dans `/etc/wafi/zones` et nécessite les droits adaptés.
+- L'agent edge écrit dans `/etc/wafi/zones` ou `RPZ_ZONE_DIR` et nécessite les droits adaptés.
 - La télémétrie du cockpit attend un flux edge. Sans agent, les courbes restent en attente.
 - Les variables `SIGNING_PRIVATE_KEY` et `SIGNING_PUBLIC_KEY` ne sont pas lues par le code. Les clés réelles sont générées en base. Le validateur exige 64 caractères, une vraie clé publique Ed25519 en base64 en fait 60, le script génère donc des valeurs conformes mais décoratives.
 
 ## Roadmap
 
 <p align="left">
-  <img src="https://img.shields.io/badge/roadmap-6%2F13-00e5c3?style=flat-square" alt="Roadmap">
+  <img src="https://img.shields.io/badge/roadmap-13%2F13-00e5c3?style=flat-square" alt="Roadmap">
 </p>
 
 - [x] Console 2027 et design system
@@ -417,13 +451,13 @@ La suite couvre 122 tests : 107 core, 8 API, 7 edge. La CI construit le workspac
 - [x] Bootstrap one-command, superviseur et diagnostic
 - [x] Docker Compose complet et devcontainer Codespaces
 - [x] CI, garde typographique et smoke install
-- [ ] Authentification des agents par clé API avec stockage haché
-- [ ] Éditeur de policy complet dans la console
-- [ ] WebAuthn de bout en bout pour le rollback
-- [ ] Swagger et schémas OpenAPI
-- [ ] Alignement du CLI sur les routes réelles
-- [ ] OIDC et politique de rotation des secrets
-- [ ] Tests d'intégration API et parcours complet canary vers rollback
+- [x] Authentification des agents par clé API avec stockage haché
+- [x] Éditeur de policy complet dans la console
+- [x] WebAuthn de bout en bout pour le rollback
+- [x] Swagger et schémas OpenAPI
+- [x] Alignement du CLI sur les routes réelles
+- [x] OIDC et politique de rotation des secrets
+- [x] Tests d'intégration API et parcours complet canary vers rollback
 
 ## Contribuer et sécurité
 

@@ -3,12 +3,14 @@
 
 import { FastifyInstance } from 'fastify'
 import { z } from 'zod'
+import { jwtVerify } from 'jose'
 import { db } from './db.js'
 import {
   policies, scopes, rules, allowlistEntries, revisions, manifests, auditEntries, tenants, users
 } from './schema.js'
 import { eq, and, desc, sql } from 'drizzle-orm'
 import { config } from './config.js'
+import { requireAgent } from './apiKeys.js'
 import { signManifest, verifyManifestJWS, generateJWKS } from './signatures.js'
 import { broadcastSparkline, broadcastAlert, broadcastRevisionUpdate } from './sse.js'
 import { hashRules, hashScopes, hashAllowlist, diffRules, validatePolicy } from 'wafi-react-core'
@@ -65,7 +67,8 @@ const RollbackInputSchema = z.object({
   targetRevisionId: z.string().uuid(),
   confirmKeyword: z.literal('ROLLBACK'),
   webauthnCredentialId: z.string().min(1),
-  assertion: z.unknown() // WebAuthn assertion
+  webauthnToken: z.string().min(1),
+  assertion: z.unknown().optional()
 })
 
 const AllowlistSyncInputSchema = z.object({
@@ -87,24 +90,11 @@ export async function registerRoutes(app: FastifyInstance) {
   // ============================================================================
   // Manifest endpoint (for SDK/agents)
   // ============================================================================
-  app.get('/api/v1/manifest', async (request, reply) => {
-    const { domain, key } = request.query as { domain?: string; key?: string }
-    if (!domain || !key) {
-      return reply.code(400).send({ error: 'domain and key required' })
-    }
-
-    // Find policy for this domain/key
-    // In production, this would be a proper lookup
-    const tenant = await db.query.tenants.findFirst({
-      where: eq(tenants.id, key.replace('wafi_live_', '')) // Simplified
-    })
-
-    if (!tenant) {
-      return reply.code(404).send({ error: 'Policy not found' })
-    }
+  app.get('/api/v1/manifest', { preHandler: [requireAgent] }, async (request, reply) => {
+    const tenantId = request.tenantId!
 
     const policy = await db.query.policies.findFirst({
-      where: and(eq(policies.tenantId, tenant.id), eq(policies.status, 'active')),
+      where: and(eq(policies.tenantId, tenantId), eq(policies.status, 'active')),
       with: { scopes: true, rules: true }
     })
 
@@ -121,19 +111,35 @@ export async function registerRoutes(app: FastifyInstance) {
       return reply.code(404).send({ error: 'Manifest not found' })
     }
 
-    // Check expiry
     if (new Date(revision.manifest.expiresAt) < new Date()) {
       return reply.code(410).send({ error: 'Manifest expired' })
     }
+
+    const allowlist = await db.query.allowlistEntries.findMany({
+      where: eq(allowlistEntries.tenantId, tenantId)
+    })
 
     return {
       revisionId: revision.id,
       mode: policy.scopes.some((s: typeof scopes.$inferSelect) => s.type === 'edge') ? 'challenge' : 'observe',
       rules: policy.rules.map((r: typeof rules.$inferSelect) => ({ type: r.type, value: r.value, action: r.action })),
-      allowlist: policy.rules.filter((r: typeof rules.$inferSelect) => r.action === 'nxdomain' || r.action === 'drop').map((r: typeof rules.$inferSelect) => ({ type: r.type, value: r.value })),
+      allowlist: allowlist.map((entry: typeof allowlistEntries.$inferSelect) => ({ type: entry.type, value: entry.value })),
       expiresAt: revision.manifest.expiresAt,
       nonce: revision.manifest.nonce
     }
+  })
+
+  app.get('/api/v1/revisions/:id', { preHandler: [app.requireRole('viewer')] }, async (request, reply) => {
+    const tenantId = getTenantId(request)
+    const params = request.params as { id: string }
+    const revision = await db.query.revisions.findFirst({
+      where: eq(revisions.id, params.id),
+      with: { policy: true, manifest: true }
+    })
+    if (!revision || revision.policy.tenantId !== tenantId) {
+      return reply.code(404).send({ error: 'Revision not found' })
+    }
+    return revision
   })
 
   // ============================================================================
@@ -146,6 +152,17 @@ export async function registerRoutes(app: FastifyInstance) {
       orderBy: desc(policies.createdAt),
       with: { scopes: true, rules: true }
     })
+  })
+
+  app.get('/api/v1/policies/current', { preHandler: [app.requireRole('viewer')] }, async (request, reply) => {
+    const tenantId = getTenantId(request)
+    const policy = await db.query.policies.findFirst({
+      where: eq(policies.tenantId, tenantId),
+      orderBy: desc(policies.updatedAt),
+      with: { scopes: true, rules: true }
+    })
+    if (!policy) return reply.code(404).send({ error: 'Policy not found' })
+    return policy
   })
 
   app.get('/api/v1/policies/:id', { preHandler: [app.requireRole('viewer')] }, async (request, reply) => {
@@ -318,6 +335,37 @@ export async function registerRoutes(app: FastifyInstance) {
   // ============================================================================
   // Deployment: finalize plan -> create revision -> deploy canary
   // ============================================================================
+  app.post('/api/v1/policies/:id/validate', { preHandler: [app.requireRole('operator')] }, async (request, reply) => {
+    const tenantId = getTenantId(request)
+    const params = request.params as { id: string }
+    const policy = await db.query.policies.findFirst({
+      where: and(eq(policies.id, params.id), eq(policies.tenantId, tenantId)),
+      with: { scopes: true, rules: true }
+    })
+    if (!policy) return reply.code(404).send({ error: 'Policy not found' })
+
+    const allowlist = await db.query.allowlistEntries.findMany({
+      where: eq(allowlistEntries.tenantId, tenantId)
+    })
+    const validation = validatePolicy({ ...policy, allowlist } as any)
+    return { valid: validation.valid, errors: validation.errors, warnings: validation.warnings }
+  })
+
+  app.get('/api/v1/policies/:id/revisions', { preHandler: [app.requireRole('viewer')] }, async (request, reply) => {
+    const tenantId = getTenantId(request)
+    const params = request.params as { id: string }
+    const policy = await db.query.policies.findFirst({
+      where: and(eq(policies.id, params.id), eq(policies.tenantId, tenantId))
+    })
+    if (!policy) return reply.code(404).send({ error: 'Policy not found' })
+
+    return db.query.revisions.findMany({
+      where: eq(revisions.policyId, policy.id),
+      orderBy: desc(revisions.createdAt),
+      with: { manifest: true }
+    })
+  })
+
   app.post('/api/v1/policies/:id/finalize', { preHandler: [app.requireRole('approver')] }, async (request, reply) => {
     const tenantId = getTenantId(request)
     const params = request.params as { id: string }
@@ -471,20 +519,50 @@ export async function registerRoutes(app: FastifyInstance) {
     const input = RollbackInputSchema.parse(request.body)
     const params = request.params as { id: string }
 
-    // Validate rollback request
+    // The policy must belong to the caller's tenant, and both revisions must
+    // belong to that same policy. Without this, an approver could roll back a
+    // revision from another tenant by guessing its UUID.
+    const policy = await db.query.policies.findFirst({
+      where: and(eq(policies.id, params.id), eq(policies.tenantId, tenantId))
+    })
+    if (!policy) {
+      return reply.code(404).send({ error: 'Policy not found' })
+    }
+
     const currentRevision = await db.query.revisions.findFirst({
-      where: eq(revisions.id, input.revisionId)
+      where: and(eq(revisions.id, input.revisionId), eq(revisions.policyId, policy.id))
     })
     const targetRevision = await db.query.revisions.findFirst({
-      where: eq(revisions.id, input.targetRevisionId)
+      where: and(eq(revisions.id, input.targetRevisionId), eq(revisions.policyId, policy.id))
     })
 
     if (!currentRevision || !targetRevision) {
       return reply.code(404).send({ error: 'Revision not found' })
     }
 
-    // Verify WebAuthn (placeholder)
-    const webauthnValid = true // await verifyWebAuthnAssertion(...)
+    if (policy.currentRevisionId !== currentRevision.id) {
+      return reply.code(409).send({ error: 'Revision is not the current revision of this policy' })
+    }
+
+    // Verify the short-lived WebAuthn assertion token.
+    let webauthnValid = false
+    try {
+      const { payload } = await jwtVerify(
+        input.webauthnToken,
+        new TextEncoder().encode(config.JWT_SECRET),
+        { issuer: config.JWT_ISSUER, audience: config.JWT_AUDIENCE }
+      )
+      webauthnValid = payload.purpose === 'webauthn' &&
+        payload.sub === request.user!.id &&
+        payload.tenant_id === tenantId &&
+        payload.credentialId === input.webauthnCredentialId
+    } catch {
+      webauthnValid = false
+    }
+
+    if (!webauthnValid) {
+      return reply.code(401).send({ error: 'WebAuthn verification required' })
+    }
 
     const validation = validateRollbackRequest(
       { ...input, requestedBy: request.user!.id, requestedAt: new Date().toISOString() } as any,
@@ -559,6 +637,79 @@ export async function registerRoutes(app: FastifyInstance) {
     return { success: true }
   })
 
+  app.post('/api/v1/allowlist/sync', { preHandler: [app.requireRole('operator')] }, async (request, reply) => {
+    const tenantId = getTenantId(request)
+    const input = AllowlistSyncInputSchema.parse(request.body)
+    let applied = 0
+
+    for (const entry of input.entries) {
+      const existing = await db.query.allowlistEntries.findFirst({
+        where: and(
+          eq(allowlistEntries.tenantId, tenantId),
+          eq(allowlistEntries.type, entry.type),
+          eq(allowlistEntries.value, entry.value)
+        )
+      })
+      const expiresAt = entry.expiresAt ? new Date(entry.expiresAt) : null
+
+      if (existing) {
+        await db.update(allowlistEntries)
+          .set({ reason: entry.reason, source: entry.source, expiresAt, updatedAt: new Date() })
+          .where(eq(allowlistEntries.id, existing.id))
+      } else {
+        await db.insert(allowlistEntries).values({
+          tenantId,
+          type: entry.type,
+          value: entry.value,
+          reason: entry.reason,
+          source: entry.source,
+          expiresAt
+        })
+      }
+      applied += 1
+    }
+
+    await db.insert(auditEntries).values({
+      tenantId,
+      actorId: request.user!.id,
+      actorRole: request.user!.role,
+      action: 'update_allowlist',
+      diff: { applied, source: 'sync' }
+    })
+
+    return { applied }
+  })
+
+  app.patch('/api/v1/allowlist/:id', { preHandler: [app.requireRole('operator')] }, async (request, reply) => {
+    const tenantId = getTenantId(request)
+    const params = request.params as { id: string }
+    const input = CreateAllowlistEntryInputSchema.partial().parse(request.body)
+
+    const existing = await db.query.allowlistEntries.findFirst({
+      where: and(eq(allowlistEntries.id, params.id), eq(allowlistEntries.tenantId, tenantId))
+    })
+    if (!existing) return reply.code(404).send({ error: 'Not found' })
+
+    const updates: any = { updatedAt: new Date() }
+    if (input.type) updates.type = input.type
+    if (input.value) updates.value = input.value
+    if (input.reason) updates.reason = input.reason
+    if (input.source) updates.source = input.source
+    if (input.expiresAt !== undefined) updates.expiresAt = input.expiresAt ? new Date(input.expiresAt) : null
+
+    const [updated] = await db.update(allowlistEntries).set(updates).where(eq(allowlistEntries.id, existing.id)).returning()
+
+    await db.insert(auditEntries).values({
+      tenantId,
+      actorId: request.user!.id,
+      actorRole: request.user!.role,
+      action: 'update_allowlist',
+      diff: { id: existing.id, updates }
+    })
+
+    return updated
+  })
+
   // ============================================================================
   // Audit log
   // ============================================================================
@@ -580,18 +731,37 @@ export async function registerRoutes(app: FastifyInstance) {
   // ============================================================================
   // Health & metrics (for agents)
   // ============================================================================
-  app.post('/api/v1/agents/metrics', async (request, reply) => {
+  app.get('/api/v1/agents/policy', { preHandler: [requireAgent] }, async (request, reply) => {
+    const tenantId = request.tenantId!
+    const policy = await db.query.policies.findFirst({
+      where: and(eq(policies.tenantId, tenantId), eq(policies.status, 'active')),
+      orderBy: desc(policies.updatedAt),
+      with: { scopes: true, rules: true }
+    })
+    if (!policy) return reply.code(404).send({ error: 'Policy not found' })
+    return policy
+  })
+
+  app.get('/api/v1/agents/allowlist', { preHandler: [requireAgent] }, async (request) => {
+    const tenantId = request.tenantId!
+    return db.query.allowlistEntries.findMany({
+      where: eq(allowlistEntries.tenantId, tenantId),
+      orderBy: desc(allowlistEntries.createdAt)
+    })
+  })
+
+  app.post('/api/v1/agents/metrics', { preHandler: [requireAgent] }, async (request, reply) => {
     // Agents push metrics here
     const { revisionId, ...metrics } = request.body as any
     if (revisionId) {
-      broadcastSparkline(request.tenantId || 'unknown', metrics as any)
+      broadcastSparkline(request.tenantId!, metrics as any)
     }
     return { success: true }
   })
 
-  app.post('/api/v1/agents/alerts', async (request, reply) => {
+  app.post('/api/v1/agents/alerts', { preHandler: [requireAgent] }, async (request, reply) => {
     const alert = request.body as any
-    broadcastAlert(request.tenantId || 'unknown', alert)
+    broadcastAlert(request.tenantId!, alert)
     return { success: true }
   })
 }

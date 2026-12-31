@@ -5,6 +5,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { motion, useReducedMotion } from 'motion/react'
+import { startAuthentication } from '@simplewebauthn/browser'
 import { policiesApi } from '../api/client'
 import { navigateWithTransition } from '../utils/viewTransition'
 
@@ -129,6 +130,12 @@ export function DeployCockpit() {
   const [metrics, setMetrics] = useState<MetricPoint[]>([])
   const [events, setEvents] = useState<FeedEvent[]>([])
   const [acting, setActing] = useState<'canary' | 'promote' | null>(null)
+  const [revisions, setRevisions] = useState<Array<{ id: string; status: string; createdAt: string }>>([])
+  const [rollbackOpen, setRollbackOpen] = useState(false)
+  const [rollbackKeyword, setRollbackKeyword] = useState('')
+  const [rollbackTarget, setRollbackTarget] = useState<string | null>(null)
+  const [rollbackBusy, setRollbackBusy] = useState(false)
+  const [rollbackError, setRollbackError] = useState<string | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const eventId = useRef(0)
 
@@ -150,6 +157,12 @@ export function DeployCockpit() {
       const data = await policiesApi.get(id)
       setPolicy(data)
       setError(null)
+
+      const token = localStorage.getItem('wafi_token')
+      const revisionsResponse = await fetch(`/api/v1/policies/${id}/revisions`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      })
+      if (revisionsResponse.ok) setRevisions(await revisionsResponse.json())
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load policy')
     } finally {
@@ -327,6 +340,73 @@ export function DeployCockpit() {
     }
   }
 
+  function openRollback() {
+    if (!policy?.currentRevisionId) return
+    const index = revisions.findIndex(revision => revision.id === policy.currentRevisionId)
+    const target = revisions[index + 1]?.id ?? revisions.find(revision => revision.id !== policy.currentRevisionId)?.id ?? null
+    if (!target) {
+      setError('No previous revision available')
+      return
+    }
+    setRollbackTarget(target)
+    setRollbackKeyword('')
+    setRollbackError(null)
+    setRollbackOpen(true)
+  }
+
+  async function performRollback() {
+    if (!policy?.currentRevisionId || !rollbackTarget) return
+    if (rollbackKeyword.trim() !== 'ROLLBACK') {
+      setRollbackError('Type ROLLBACK to confirm')
+      return
+    }
+
+    setRollbackBusy(true)
+    setRollbackError(null)
+    const token = localStorage.getItem('wafi_token')
+    const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {}
+
+    try {
+      const optionsResponse = await fetch('/api/v1/auth/webauthn/authenticate/options', { method: 'POST', headers })
+      const options = await optionsResponse.json().catch(() => ({}))
+      if (!optionsResponse.ok) throw new Error(options.error || `WebAuthn options failed: ${optionsResponse.status}`)
+
+      const assertion = await startAuthentication({ optionsJSON: options })
+      const verifyResponse = await fetch('/api/v1/auth/webauthn/authenticate/verify', {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ response: assertion })
+      })
+      const verified = await verifyResponse.json().catch(() => ({}))
+      if (!verifyResponse.ok) throw new Error(verified.error || `WebAuthn verification failed: ${verifyResponse.status}`)
+
+      const rollbackResponse = await fetch(`/api/v1/policies/${policy.id}/rollback`, {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          revisionId: policy.currentRevisionId,
+          targetRevisionId: rollbackTarget,
+          confirmKeyword: 'ROLLBACK',
+          webauthnCredentialId: assertion.id,
+          webauthnToken: verified.token
+        })
+      })
+      const result = await rollbackResponse.json().catch(() => ({}))
+      if (!rollbackResponse.ok) throw new Error(result.error || `Rollback failed: ${rollbackResponse.status}`)
+
+      pushEvent('Rollback completed', `Restored ${rollbackTarget.slice(0, 12)}`, 'ok')
+      setRollbackOpen(false)
+      setRollbackKeyword('')
+      await loadPolicy()
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Rollback failed'
+      setRollbackError(message)
+      pushEvent('Rollback failed', message, 'error')
+    } finally {
+      setRollbackBusy(false)
+    }
+  }
+
   if (loading) return <div className="loading">Loading cockpit...</div>
 
   if (!policy) {
@@ -484,8 +564,8 @@ export function DeployCockpit() {
 
             <button
               className="action-button danger"
-              disabled
-              title="WebAuthn verification is not implemented in this build"
+              disabled={!policy.currentRevisionId || rollbackBusy}
+              onClick={openRollback}
             >
               Rollback (WebAuthn)
             </button>
@@ -497,7 +577,7 @@ export function DeployCockpit() {
                 <li>Keyword ROLLBACK</li>
                 <li>Approver or admin role</li>
               </ul>
-              <span className="guard-note">Disabled until WebAuthn is wired.</span>
+              <span className="guard-note">Register a security key in Settings first.</span>
             </div>
 
             <Link to={`/policies/${policy.id}`} className="action-link">Open policy →</Link>
@@ -579,6 +659,35 @@ export function DeployCockpit() {
               )}
             </div>
           </section>
+        </div>
+      </div>
+
+      <div className={`modal ${rollbackOpen ? '' : 'hidden'}`}>
+        <div className="modal-overlay" onClick={() => { if (!rollbackBusy) setRollbackOpen(false) }}>
+          <div className="modal-content bg-secondary rounded border p-6 w-full max-w-md" onClick={event => event.stopPropagation()}>
+            <h2 className="text-xl font-bold mb-2">Rollback</h2>
+            <p className="text-sm text-secondary mb-4">
+              Type ROLLBACK and confirm with your security key. Target revision: {rollbackTarget?.slice(0, 12) ?? 'none'}.
+            </p>
+            <label className="login-field mb-3">
+              <span>Confirmation keyword</span>
+              <input
+                value={rollbackKeyword}
+                onChange={event => setRollbackKeyword(event.target.value)}
+                placeholder="ROLLBACK"
+                autoFocus
+              />
+            </label>
+            {rollbackError && <p className="login-error mb-3">{rollbackError}</p>}
+            <div className="flex justify-end gap-2">
+              <button type="button" className="px-4 py-2 text-secondary hover:text-primary" onClick={() => setRollbackOpen(false)} disabled={rollbackBusy}>
+                Cancel
+              </button>
+              <button type="button" className="action-button danger" onClick={performRollback} disabled={rollbackBusy}>
+                {rollbackBusy ? 'Verifying...' : 'Verify and rollback'}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

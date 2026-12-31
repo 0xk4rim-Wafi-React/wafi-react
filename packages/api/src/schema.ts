@@ -33,7 +33,8 @@ export const auditActionEnum = pgEnum('audit_action', [
   'create_policy', 'update_policy', 'delete_policy',
   'create_revision', 'deploy_canary', 'promote_global', 'rollback',
   'create_allowlist', 'update_allowlist', 'delete_allowlist',
-  'webauthn_verify'
+  'create_api_key', 'revoke_api_key', 'rotate_signing_key',
+  'webauthn_verify', 'webauthn_register'
 ])
 
 // ============================================================================
@@ -58,6 +59,7 @@ export const users = pgTable('users', {
     id: string
     publicKey: string
     counter: number
+    transports?: string[]
   }>>().default([]).notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull()
@@ -167,6 +169,31 @@ export const auditEntries = pgTable('audit_entries', {
   timestampIdx: index('audit_timestamp_idx').on(table.timestamp)
 }))
 
+export const apiKeys = pgTable('api_keys', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  tenantId: uuid('tenant_id').notNull().references(() => tenants.id, { onDelete: 'cascade' }),
+  name: varchar('name', { length: 100 }).notNull(),
+  prefix: varchar('prefix', { length: 24 }).notNull(),
+  keyHash: varchar('key_hash', { length: 64 }).notNull().unique(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
+  revokedAt: timestamp('revoked_at', { withTimezone: true })
+}, (table) => ({
+  tenantIdx: index('api_keys_tenant_idx').on(table.tenantId),
+  hashIdx: uniqueIndex('api_keys_hash_idx').on(table.keyHash)
+}))
+
+export const webauthnChallenges = pgTable('webauthn_challenges', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  type: varchar('type', { length: 20 }).notNull(),
+  challenge: text('challenge').notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
+}, (table) => ({
+  userIdx: index('webauthn_challenges_user_idx').on(table.userId)
+}))
+
 export const signingKeys = pgTable('signing_keys', {
   id: uuid('id').primaryKey().defaultRandom(),
   kid: varchar('kid', { length: 64 }).notNull().unique(),
@@ -234,6 +261,10 @@ export const auditEntriesRelations = relations(auditEntries, ({ one }) => ({
 
 export const signingKeysRelations = relations(signingKeys, ({}) => ({}))
 
+export const apiKeysRelations = relations(apiKeys, ({ one }) => ({
+  tenant: one(tenants, { fields: [apiKeys.tenantId], references: [tenants.id] })
+}))
+
 // ============================================================================
 // Type exports
 // ============================================================================
@@ -267,3 +298,9 @@ export type NewAuditEntry = typeof auditEntries.$inferInsert
 
 export type SigningKey = typeof signingKeys.$inferSelect
 export type NewSigningKey = typeof signingKeys.$inferInsert
+
+export type ApiKey = typeof apiKeys.$inferSelect
+export type NewApiKey = typeof apiKeys.$inferInsert
+
+export type WebAuthnChallenge = typeof webauthnChallenges.$inferSelect
+export type NewWebAuthnChallenge = typeof webauthnChallenges.$inferInsert

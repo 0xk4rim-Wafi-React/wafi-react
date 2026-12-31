@@ -3,6 +3,11 @@
 
 import { z } from 'zod'
 
+// Compose files and .env templates often expose optional keys as empty
+// strings. Treat those as absent instead of failing validation.
+const emptyAsUndefined = (schema: z.ZodTypeAny) =>
+  z.preprocess(value => value === '' ? undefined : value, schema)
+
 const ConfigSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
@@ -14,11 +19,14 @@ const ConfigSchema = z.object({
 
   // JWT / OIDC
   JWT_SECRET: z.string().min(32),
+  JWT_SECRET_PREVIOUS: emptyAsUndefined(z.string().min(32).optional()),
   JWT_ISSUER: z.string().default('wafi-react'),
   JWT_AUDIENCE: z.string().default('wafi-react-api'),
-  OIDC_DISCOVERY_URL: z.string().url().optional(),
-  OIDC_CLIENT_ID: z.string().optional(),
-  OIDC_CLIENT_SECRET: z.string().optional(),
+  OIDC_DISCOVERY_URL: emptyAsUndefined(z.string().url().optional()),
+  OIDC_CLIENT_ID: emptyAsUndefined(z.string().optional()),
+  OIDC_CLIENT_SECRET: emptyAsUndefined(z.string().optional()),
+  OIDC_REDIRECT_URI: emptyAsUndefined(z.string().url().optional()),
+  OIDC_SCOPES: z.string().default('openid profile email'),
 
   // Signing keys (JWS Ed25519)
   SIGNING_KEY_KID: z.string().default('wafi-1'),
@@ -26,8 +34,13 @@ const ConfigSchema = z.object({
   SIGNING_PUBLIC_KEY: z.string().min(64),  // Base64 encoded Ed25519 public key
   KEY_ROTATION_GRACE_HOURS: z.coerce.number().int().positive().default(24),
 
+  // WebAuthn
+  WEBAUTHN_RP_ID: z.string().default('localhost'),
+  WEBAUTHN_RP_NAME: z.string().default('Wafi-React'),
+  WEBAUTHN_ORIGIN: z.string().url().default('http://localhost:5173'),
+
   // Allowlist sync
-  ALLOWLIST_GIT_REPO: z.string().url().optional(),
+  ALLOWLIST_GIT_REPO: emptyAsUndefined(z.string().url().optional()),
   ALLOWLIST_GIT_BRANCH: z.string().default('main'),
   ALLOWLIST_GIT_PATH: z.string().default('allowlist.yaml'),
   ALLOWLIST_SYNC_INTERVAL_MS: z.coerce.number().int().positive().default(300000), // 5 min

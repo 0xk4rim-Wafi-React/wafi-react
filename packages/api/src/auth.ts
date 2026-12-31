@@ -7,6 +7,7 @@ import { db } from './db.js'
 import { users, tenants } from './schema.js'
 import { eq } from 'drizzle-orm'
 import { createRemoteJWKSet, jwtVerify, JWTPayload } from 'jose'
+import { normalizeWebAuthnCredentials } from './credentials.js'
 
 // ============================================================================
 // Types
@@ -18,7 +19,7 @@ export interface AuthUser {
   readonly email: string
   readonly name: string
   readonly role: 'viewer' | 'operator' | 'approver' | 'admin'
-  readonly webauthnCredentials: Array<{ id: string; publicKey: string; counter: number }>
+  readonly webauthnCredentials: Array<{ id: string; publicKey: string; counter: number; transports?: string[] }>
 }
 
 export interface TokenPayload extends JWTPayload {
@@ -38,46 +39,97 @@ declare module 'fastify' {
     requireRole: (...roles: AuthUser['role'][]) => (request: any) => Promise<void>
     requireApprover: () => (request: any) => Promise<void>
     requireAdmin: () => (request: any) => Promise<void>
+    requireAuth: () => (request: any) => Promise<void>
   }
 }
 
 // ============================================================================
-// JWKS for OIDC verification
+// OIDC discovery and JWT verification
 // ============================================================================
 
-let jwks: ReturnType<typeof createRemoteJWKSet> | null = null
-
-function getJWKS() {
-  if (!jwks && config.OIDC_DISCOVERY_URL) {
-    jwks = createRemoteJWKSet(new URL(`${config.OIDC_DISCOVERY_URL}/.well-known/jwks.json`))
-  }
-  return jwks
+export interface OIDCDiscovery {
+  issuer: string
+  jwks_uri: string
+  authorization_endpoint?: string
+  token_endpoint?: string
 }
 
-// ============================================================================
-// JWT verification
-// ============================================================================
+let discoveryPromise: Promise<OIDCDiscovery | null> | null = null
+let remoteJwks: ReturnType<typeof createRemoteJWKSet> | null = null
+let remoteJwksUri = ''
 
-async function verifyToken(token: string): Promise<TokenPayload | null> {
-  try {
-    // Try OIDC JWKS first
-    if (getJWKS()) {
-      const { payload } = await jwtVerify(token, getJWKS()!, {
-        issuer: config.OIDC_DISCOVERY_URL,
-        audience: config.OIDC_CLIENT_ID
+async function getDiscovery(): Promise<OIDCDiscovery | null> {
+  if (!config.OIDC_DISCOVERY_URL) return null
+  if (!discoveryPromise) {
+    discoveryPromise = fetch(`${config.OIDC_DISCOVERY_URL.replace(/\/$/, '')}/.well-known/openid-configuration`)
+      .then(response => {
+        if (!response.ok) throw new Error(`OIDC discovery failed: ${response.status}`)
+        return response.json() as Promise<OIDCDiscovery>
       })
-      return payload as unknown as TokenPayload
-    }
+      .catch(() => null)
+  }
+  return discoveryPromise
+}
 
-    // Fallback to HS256 (development only)
-    const { payload } = await jwtVerify(token, new TextEncoder().encode(config.JWT_SECRET), {
-      issuer: config.JWT_ISSUER,
-      audience: config.JWT_AUDIENCE
+async function verifyOIDCToken(token: string): Promise<TokenPayload | null> {
+  const discovery = await getDiscovery()
+  if (!discovery) return null
+
+  if (!remoteJwks || remoteJwksUri !== discovery.jwks_uri) {
+    remoteJwks = createRemoteJWKSet(new URL(discovery.jwks_uri))
+    remoteJwksUri = discovery.jwks_uri
+  }
+
+  try {
+    const { payload } = await jwtVerify(token, remoteJwks, {
+      issuer: discovery.issuer,
+      audience: config.OIDC_CLIENT_ID
     })
     return payload as unknown as TokenPayload
   } catch {
     return null
   }
+}
+
+async function verifyLocalToken(token: string): Promise<TokenPayload | null> {
+  const secrets = [config.JWT_SECRET, config.JWT_SECRET_PREVIOUS].filter((value): value is string => Boolean(value))
+  for (const secret of secrets) {
+    try {
+      const { payload } = await jwtVerify(token, new TextEncoder().encode(secret), {
+        issuer: config.JWT_ISSUER,
+        audience: config.JWT_AUDIENCE
+      })
+      return payload as unknown as TokenPayload
+    } catch {
+      // Try the previous secret during rotation.
+    }
+  }
+  return null
+}
+
+export async function getOIDCDiscovery(): Promise<OIDCDiscovery | null> {
+  return getDiscovery()
+}
+
+export async function verifyOIDCIdToken(token: string, nonce?: string): Promise<TokenPayload | null> {
+  const payload = await verifyOIDCToken(token)
+  if (!payload) return null
+  if (nonce && payload.nonce !== nonce) return null
+  return payload
+}
+
+async function verifyToken(token: string): Promise<TokenPayload | null> {
+  if (config.OIDC_DISCOVERY_URL) {
+    const oidc = await verifyOIDCToken(token)
+    if (oidc) return oidc
+  }
+  return verifyLocalToken(token)
+}
+
+function httpError(statusCode: number, message: string): Error {
+  const error = new Error(message) as Error & { statusCode: number }
+  error.statusCode = statusCode
+  return error
 }
 
 // ============================================================================
@@ -111,7 +163,7 @@ export async function registerAuth(app: FastifyInstance) {
       email: user.email,
       name: user.name,
       role: user.role,
-      webauthnCredentials: user.webauthnCredentials
+      webauthnCredentials: normalizeWebAuthnCredentials(user.webauthnCredentials)
     }
     request.tenantId = user.tenantId
   })
@@ -120,12 +172,12 @@ export async function registerAuth(app: FastifyInstance) {
   app.decorate('requireRole', (...roles: AuthUser['role'][]) => {
     return async (request: any) => {
       if (!request.user) {
-        throw new Error('Authentication required') // Simplified - use proper error in production
+        throw httpError(401, 'Authentication required')
       }
       // Admin is the top role and satisfies every role guard.
       if (request.user.role === 'admin') return
       if (!roles.includes(request.user.role)) {
-        throw new Error(`Requires one of: ${roles.join(', ')}`)
+        throw httpError(403, `Requires one of: ${roles.join(', ')}`)
       }
     }
   })
@@ -136,6 +188,12 @@ export async function registerAuth(app: FastifyInstance) {
 
   app.decorate('requireAdmin', () => {
     return app.requireRole('admin')
+  })
+
+  app.decorate('requireAuth', () => {
+    return async (request: any) => {
+      if (!request.user) throw httpError(401, 'Authentication required')
+    }
   })
 }
 

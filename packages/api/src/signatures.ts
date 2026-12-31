@@ -5,7 +5,7 @@ import { SignJWT, jwtVerify, JWTPayload } from 'jose'
 import { createPrivateKey, createPublicKey, type KeyObject } from 'node:crypto'
 import { db } from './db.js'
 import { signingKeys } from './schema.js'
-import { eq, desc } from 'drizzle-orm'
+import { eq, desc, gt, or } from 'drizzle-orm'
 import { config } from './config.js'
 import type { ManifestPayload } from 'wafi-react-core'
 
@@ -17,6 +17,8 @@ export interface SigningKeyPair {
   readonly kid: string
   readonly publicKey: Uint8Array
   readonly privateKey: Uint8Array
+  readonly isActive: boolean
+  readonly revokedAt: Date | null
 }
 
 export interface ManifestJWS {
@@ -58,21 +60,24 @@ function publicJwkX(der: Uint8Array): string {
 }
 
 export async function initSigningKeys(): Promise<void> {
-  // Load active keys from DB
+  // Load active keys plus keys still inside the rotation grace window.
+  const graceCutoff = new Date(Date.now() - config.KEY_ROTATION_GRACE_HOURS * 60 * 60 * 1000)
   const keys = await db.query.signingKeys.findMany({
-    where: eq(signingKeys.isActive, true),
+    where: or(eq(signingKeys.isActive, true), gt(signingKeys.revokedAt, graceCutoff)),
     orderBy: desc(signingKeys.createdAt)
   })
 
   allKeyPairs = keys.map((k: typeof signingKeys.$inferSelect) => ({
     kid: k.kid,
     publicKey: base64ToUint8Array(k.publicKey),
-    privateKey: base64ToUint8Array(k.privateKey)
+    privateKey: base64ToUint8Array(k.privateKey),
+    isActive: k.isActive,
+    revokedAt: k.revokedAt
   }))
 
-  // Set current (most recent)
+  // Current key is the most recent active key.
   if (allKeyPairs.length > 0) {
-    currentKeyPair = allKeyPairs[0] ?? null
+    currentKeyPair = allKeyPairs.find(key => key.isActive) ?? allKeyPairs[0] ?? null
   } else {
     // Generate initial key pair if none exists
     await generateAndStoreKeyPair(config.SIGNING_KEY_KID)
@@ -83,7 +88,9 @@ export async function initSigningKeys(): Promise<void> {
       currentKeyPair = {
         kid: newKeys[0].kid,
         publicKey: base64ToUint8Array(newKeys[0].publicKey),
-        privateKey: base64ToUint8Array(newKeys[0].privateKey)
+        privateKey: base64ToUint8Array(newKeys[0].privateKey),
+        isActive: newKeys[0].isActive,
+        revokedAt: newKeys[0].revokedAt
       }
       allKeyPairs = [currentKeyPair]
     }
@@ -143,8 +150,10 @@ export function getKeyPairByKid(kid: string): SigningKeyPair | undefined {
 export function isKeyValid(kid: string): boolean {
   const key = getKeyPairByKid(kid)
   if (!key) return false
-  // In production, check revokedAt + grace period
-  return true
+  if (key.isActive) return true
+  if (!key.revokedAt) return false
+  const graceMs = config.KEY_ROTATION_GRACE_HOURS * 60 * 60 * 1000
+  return Date.now() - key.revokedAt.getTime() < graceMs
 }
 
 // ============================================================================

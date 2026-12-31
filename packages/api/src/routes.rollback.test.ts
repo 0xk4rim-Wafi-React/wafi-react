@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
 import Fastify from 'fastify'
+import { SignJWT } from 'jose'
 
 // ============================================================================
 // Mocks - must be at top level before any other imports
@@ -61,6 +62,8 @@ vi.mock('./config.js', () => ({
   config: {
     API_URL: 'http://localhost:3000',
     JWT_SECRET: 'test-secret',
+    JWT_ISSUER: 'wafi-react',
+    JWT_AUDIENCE: 'wafi-react-api',
     PORT: 3000,
     RPZ_ZONES: 'rpz.wafi.local',
     RPZ_REFRESH_INTERVAL_MS: 60000,
@@ -112,7 +115,21 @@ vi.mock('wafi-react-core', async () => {
 // ============================================================================
 import { registerRoutes } from './routes.js'
 import { db } from './db.js'
-import { DeploymentStatus, AuditAction, UserRole } from 'wafi-react-core'
+
+async function webauthnToken(overrides: Record<string, unknown> = {}) {
+  return new SignJWT({
+    purpose: 'webauthn',
+    tenant_id: 'tenant-1',
+    credentialId: 'cred-1',
+    ...overrides
+  })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setSubject('user-1')
+    .setIssuer('wafi-react')
+    .setAudience('wafi-react-api')
+    .setExpirationTime('5m')
+    .sign(new TextEncoder().encode('test-secret'))
+}
 
 describe('POST /api/v1/policies/:id/rollback', () => {
   let app: ReturnType<typeof Fastify>
@@ -121,7 +138,7 @@ describe('POST /api/v1/policies/:id/rollback', () => {
     vi.clearAllMocks()
 
     app = Fastify({ logger: false })
-    app.decorate('requireRole', (role: string) => async (request: any) => {
+    app.decorate('requireRole', () => async (request: any) => {
       request.user = { id: 'user-1', role: 'approver', tenantId: 'tenant-1' }
       request.tenantId = 'tenant-1'
     })
@@ -164,80 +181,39 @@ describe('POST /api/v1/policies/:id/rollback', () => {
     ttlSec: 3600
   }
 
-  it('rejects rollback without required fields (Zod validation error -> 500)', async () => {
+  async function payload(overrides: Record<string, unknown> = {}) {
+    return {
+      revisionId: currentRevisionId,
+      targetRevisionId,
+      confirmKeyword: 'ROLLBACK',
+      webauthnCredentialId: 'cred-1',
+      webauthnToken: await webauthnToken(),
+      ...overrides
+    }
+  }
+
+  it('rejects rollback without required fields (Zod validation error)', async () => {
     const response = await app.inject({
       method: 'POST',
       url: `/api/v1/policies/${policyId}/rollback`,
       payload: {}
     })
 
-    // Zod parse throws, no error handler -> 500
     expect(response.statusCode).toBe(500)
   })
 
-  it('rejects rollback with invalid confirmKeyword (Zod validation error -> 500)', async () => {
+  it('rejects rollback with invalid confirmKeyword (Zod validation error)', async () => {
     const response = await app.inject({
       method: 'POST',
       url: `/api/v1/policies/${policyId}/rollback`,
-      payload: {
-        revisionId: currentRevisionId,
-        targetRevisionId,
-        confirmKeyword: 'WRONG',
-        webauthnCredentialId: 'cred-1',
-        assertion: {}
-      }
+      payload: await payload({ confirmKeyword: 'WRONG' })
     })
 
-    // Zod parse throws on invalid literal -> 500
     expect(response.statusCode).toBe(500)
   })
 
-  it('rejects rollback when current revision not found', async () => {
-    db.query.revisions.findFirst
-      .mockResolvedValueOnce(null) // current revision
-      .mockResolvedValueOnce(mockTargetRevision) // target revision
-
-    const response = await app.inject({
-      method: 'POST',
-      url: `/api/v1/policies/${policyId}/rollback`,
-      payload: {
-        revisionId: currentRevisionId,
-        targetRevisionId,
-        confirmKeyword: 'ROLLBACK',
-        webauthnCredentialId: 'cred-1',
-        assertion: {}
-      }
-    })
-
-    expect(response.statusCode).toBe(404)
-    expect(JSON.parse(response.payload)).toEqual({ error: 'Revision not found' })
-  })
-
-  it('rejects rollback when target revision not found', async () => {
-    db.query.revisions.findFirst
-      .mockResolvedValueOnce(mockCurrentRevision) // current revision
-      .mockResolvedValueOnce(null) // target revision
-
-    const response = await app.inject({
-      method: 'POST',
-      url: `/api/v1/policies/${policyId}/rollback`,
-      payload: {
-        revisionId: currentRevisionId,
-        targetRevisionId,
-        confirmKeyword: 'ROLLBACK',
-        webauthnCredentialId: 'cred-1',
-        assertion: {}
-      }
-    })
-
-    expect(response.statusCode).toBe(404)
-    expect(JSON.parse(response.payload)).toEqual({ error: 'Revision not found' })
-  })
-
-  it('rejects rollback when validateRollbackRequest fails', async () => {
-    const { validateRollbackRequest } = await import('wafi-react-core')
-    vi.mocked(validateRollbackRequest).mockReturnValueOnce({ valid: false, error: 'Invalid rollback' })
-
+  it('rejects a forged WebAuthn token', async () => {
+    db.query.policies.findFirst.mockResolvedValueOnce(mockPolicy)
     db.query.revisions.findFirst
       .mockResolvedValueOnce(mockCurrentRevision)
       .mockResolvedValueOnce(mockTargetRevision)
@@ -245,13 +221,117 @@ describe('POST /api/v1/policies/:id/rollback', () => {
     const response = await app.inject({
       method: 'POST',
       url: `/api/v1/policies/${policyId}/rollback`,
-      payload: {
-        revisionId: currentRevisionId,
-        targetRevisionId,
-        confirmKeyword: 'ROLLBACK',
-        webauthnCredentialId: 'cred-1',
-        assertion: {}
-      }
+      payload: await payload({ webauthnToken: 'not.a.token' })
+    })
+
+    expect(response.statusCode).toBe(401)
+    expect(JSON.parse(response.payload)).toEqual({ error: 'WebAuthn verification required' })
+  })
+
+  it('rejects a WebAuthn token issued for another credential', async () => {
+    db.query.policies.findFirst.mockResolvedValueOnce(mockPolicy)
+    db.query.revisions.findFirst
+      .mockResolvedValueOnce(mockCurrentRevision)
+      .mockResolvedValueOnce(mockTargetRevision)
+
+    const response = await app.inject({
+      method: 'POST',
+      url: `/api/v1/policies/${policyId}/rollback`,
+      payload: await payload({ webauthnToken: await webauthnToken({ credentialId: 'other-credential' }) })
+    })
+
+    expect(response.statusCode).toBe(401)
+  })
+
+  it('rejects a WebAuthn token issued for another tenant', async () => {
+    db.query.policies.findFirst.mockResolvedValueOnce(mockPolicy)
+    db.query.revisions.findFirst
+      .mockResolvedValueOnce(mockCurrentRevision)
+      .mockResolvedValueOnce(mockTargetRevision)
+
+    const response = await app.inject({
+      method: 'POST',
+      url: `/api/v1/policies/${policyId}/rollback`,
+      payload: await payload({ webauthnToken: await webauthnToken({ tenant_id: 'tenant-2' }) })
+    })
+
+    expect(response.statusCode).toBe(401)
+  })
+
+  it('rejects a policy that is not in the caller tenant', async () => {
+    db.query.policies.findFirst.mockResolvedValueOnce(null)
+
+    const response = await app.inject({
+      method: 'POST',
+      url: `/api/v1/policies/${policyId}/rollback`,
+      payload: await payload()
+    })
+
+    expect(response.statusCode).toBe(404)
+    expect(JSON.parse(response.payload)).toEqual({ error: 'Policy not found' })
+  })
+
+  it('rejects rollback when current revision not found', async () => {
+    db.query.policies.findFirst.mockResolvedValueOnce(mockPolicy)
+    db.query.revisions.findFirst
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(mockTargetRevision)
+
+    const response = await app.inject({
+      method: 'POST',
+      url: `/api/v1/policies/${policyId}/rollback`,
+      payload: await payload()
+    })
+
+    expect(response.statusCode).toBe(404)
+    expect(JSON.parse(response.payload)).toEqual({ error: 'Revision not found' })
+  })
+
+  it('rejects rollback when target revision not found', async () => {
+    db.query.policies.findFirst.mockResolvedValueOnce(mockPolicy)
+    db.query.revisions.findFirst
+      .mockResolvedValueOnce(mockCurrentRevision)
+      .mockResolvedValueOnce(null)
+
+    const response = await app.inject({
+      method: 'POST',
+      url: `/api/v1/policies/${policyId}/rollback`,
+      payload: await payload()
+    })
+
+    expect(response.statusCode).toBe(404)
+    expect(JSON.parse(response.payload)).toEqual({ error: 'Revision not found' })
+  })
+
+  it('rejects rollback when the revision is not the policy current revision', async () => {
+    db.query.policies.findFirst.mockResolvedValueOnce({ ...mockPolicy, currentRevisionId: targetRevisionId })
+    db.query.revisions.findFirst
+      .mockResolvedValueOnce(mockCurrentRevision)
+      .mockResolvedValueOnce(mockTargetRevision)
+
+    const response = await app.inject({
+      method: 'POST',
+      url: `/api/v1/policies/${policyId}/rollback`,
+      payload: await payload()
+    })
+
+    expect(response.statusCode).toBe(409)
+    expect(JSON.parse(response.payload)).toEqual({ error: 'Revision is not the current revision of this policy' })
+  })
+
+  it('rejects rollback when validateRollbackRequest fails', async () => {
+    const { validateRollbackRequest } = await import('wafi-react-core')
+    vi.mocked(validateRollbackRequest).mockReturnValueOnce({ valid: false, error: 'Invalid rollback' })
+
+    db.query.policies.findFirst.mockResolvedValueOnce(mockPolicy)
+    db.query.revisions.findFirst
+      .mockResolvedValueOnce(mockCurrentRevision)
+      .mockResolvedValueOnce(mockTargetRevision)
+
+    const response = await app.inject({
+      method: 'POST',
+      url: `/api/v1/policies/${policyId}/rollback`,
+      payload: await payload()
     })
 
     expect(response.statusCode).toBe(400)
@@ -262,6 +342,7 @@ describe('POST /api/v1/policies/:id/rollback', () => {
     const { validateRollbackRequest } = await import('wafi-react-core')
     vi.mocked(validateRollbackRequest).mockReturnValue({ valid: true })
 
+    db.query.policies.findFirst.mockResolvedValueOnce(mockPolicy)
     db.query.revisions.findFirst
       .mockResolvedValueOnce(mockCurrentRevision)
       .mockResolvedValueOnce(mockTargetRevision)
@@ -269,13 +350,7 @@ describe('POST /api/v1/policies/:id/rollback', () => {
     const response = await app.inject({
       method: 'POST',
       url: `/api/v1/policies/${policyId}/rollback`,
-      payload: {
-        revisionId: currentRevisionId,
-        targetRevisionId,
-        confirmKeyword: 'ROLLBACK',
-        webauthnCredentialId: 'cred-1',
-        assertion: { mock: 'assertion' }
-      }
+      payload: await payload()
     })
 
     expect(response.statusCode).toBe(200)
@@ -283,14 +358,9 @@ describe('POST /api/v1/policies/:id/rollback', () => {
     expect(body.success).toBe(true)
     expect(body.rolledBackTo).toBe(targetRevisionId)
 
-    // Verify DB updates
+    // current -> rolled_back, target -> active, policy -> active + new current
     expect(db.update).toHaveBeenCalledTimes(3)
-    // 1. current revision -> rolled_back
-    // 2. target revision -> active
-    // 3. policy -> active with new currentRevisionId
-
-    // Verify audit entry created
-    expect(db.insert).toHaveBeenCalledWith(expect.anything())
+    expect(db.insert).toHaveBeenCalled()
   })
 
   it('broadcasts revision update on rollback', async () => {
@@ -298,6 +368,7 @@ describe('POST /api/v1/policies/:id/rollback', () => {
     vi.mocked(validateRollbackRequest).mockReturnValue({ valid: true })
     const { broadcastRevisionUpdate } = await import('./sse.js')
 
+    db.query.policies.findFirst.mockResolvedValueOnce(mockPolicy)
     db.query.revisions.findFirst
       .mockResolvedValueOnce(mockCurrentRevision)
       .mockResolvedValueOnce(mockTargetRevision)
@@ -305,13 +376,7 @@ describe('POST /api/v1/policies/:id/rollback', () => {
     await app.inject({
       method: 'POST',
       url: `/api/v1/policies/${policyId}/rollback`,
-      payload: {
-        revisionId: currentRevisionId,
-        targetRevisionId,
-        confirmKeyword: 'ROLLBACK',
-        webauthnCredentialId: 'cred-1',
-        assertion: {}
-      }
+      payload: await payload()
     })
 
     expect(broadcastRevisionUpdate).toHaveBeenCalledWith(
@@ -325,7 +390,7 @@ describe('POST /api/v1/policies/:id/rollback', () => {
 
   it('requires approver role (via requireRole middleware)', async () => {
     const unauthorizedApp = Fastify({ logger: false })
-    unauthorizedApp.decorate('requireRole', (role: string) => async (request: any, reply: any) => {
+    unauthorizedApp.decorate('requireRole', () => async (request: any, reply: any) => {
       return reply.code(403).send({ error: 'Forbidden' })
     })
     await registerRoutes(unauthorizedApp)
@@ -334,13 +399,7 @@ describe('POST /api/v1/policies/:id/rollback', () => {
     const response = await unauthorizedApp.inject({
       method: 'POST',
       url: `/api/v1/policies/${policyId}/rollback`,
-      payload: {
-        revisionId: currentRevisionId,
-        targetRevisionId,
-        confirmKeyword: 'ROLLBACK',
-        webauthnCredentialId: 'cred-1',
-        assertion: {}
-      }
+      payload: await payload()
     })
 
     expect(response.statusCode).toBe(403)

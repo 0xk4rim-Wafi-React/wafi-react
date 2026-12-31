@@ -32,6 +32,9 @@ pnpm-debug.log*
 coverage/
 .nyc_output/
 
+# Edge runtime output
+.wafi/
+
 # Database
 *.db
 *.sqlite

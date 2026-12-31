@@ -1,12 +1,13 @@
 // wafi-console - Settings page
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { startRegistration } from '@simplewebauthn/browser'
 import { jwksApi } from '../api/client'
 
 export function Settings() {
   const [jwks, setJwks] = useState<any>(null)
   const [loadingJwks, setLoadingJwks] = useState(false)
-  const [activeTab, setActiveTab] = useState<'general' | 'keys' | 'integrations'>('general')
+  const [activeTab, setActiveTab] = useState<'general' | 'keys' | 'security' | 'integrations'>('general')
 
   async function loadJWKS() {
     setLoadingJwks(true)
@@ -35,7 +36,7 @@ export function Settings() {
 
       <div className="border-b border mb-6">
         <nav className="flex gap-1" role="tablist">
-          {['general', 'keys', 'integrations'].map(tab => (
+          {['general', 'keys', 'security', 'integrations'].map(tab => (
             <button
               key={tab}
               role="tab"
@@ -56,6 +57,7 @@ export function Settings() {
       <div className="bg-secondary rounded border p-6" role="tabpanel">
         {activeTab === 'general' && <GeneralSettings />}
         {activeTab === 'keys' && <KeysSettings jwks={jwks} loading={loadingJwks} onLoad={loadJWKS} />}
+        {activeTab === 'security' && <SecuritySettings />}
         {activeTab === 'integrations' && <IntegrationsSettings />}
       </div>
     </div>
@@ -241,6 +243,99 @@ function IntegrationCard({ name, description, status, config }: { name: string; 
           <pre className="mt-2 p-2 bg-secondary rounded text-xs overflow-x-auto">{JSON.stringify(config, null, 2)}</pre>
         </details>
       </div>
+    </div>
+  )
+}
+function SecuritySettings() {
+  const [credentials, setCredentials] = useState<Array<{ id: string; counter: number }>>([])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [ok, setOk] = useState<string | null>(null)
+
+  const token = () => localStorage.getItem('wafi_token')
+
+  async function load() {
+    try {
+      const response = await fetch('/api/v1/auth/me', {
+        headers: token() ? { Authorization: `Bearer ${token()}` } : {}
+      })
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      const data = await response.json()
+      setCredentials(data.user?.webauthnCredentials ?? [])
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load credentials')
+    }
+  }
+
+  useEffect(() => {
+    load()
+  }, [])
+
+  async function register() {
+    setBusy(true)
+    setError(null)
+    setOk(null)
+    try {
+      const optionsResponse = await fetch('/api/v1/auth/webauthn/register/options', {
+        method: 'POST',
+        headers: token() ? { Authorization: `Bearer ${token()}` } : {}
+      })
+      if (!optionsResponse.ok) throw new Error(`Options failed: ${optionsResponse.status}`)
+      const options = await optionsResponse.json()
+
+      const registration = await startRegistration({ optionsJSON: options })
+      const verifyResponse = await fetch('/api/v1/auth/webauthn/register/verify', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token() ? { Authorization: `Bearer ${token()}` } : {})
+        },
+        body: JSON.stringify({ response: registration })
+      })
+      const data = await verifyResponse.json().catch(() => ({}))
+      if (!verifyResponse.ok) throw new Error(data.error || `Verify failed: ${verifyResponse.status}`)
+
+      setOk('Security key registered')
+      await load()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Registration failed')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <section className="security-panel">
+        <div>
+          <h2 className="font-bold">Security keys</h2>
+          <p className="text-sm text-secondary mt-1">
+            WebAuthn is required for rollback. Register a hardware key or passkey on this device.
+          </p>
+        </div>
+        <button className="security-button" onClick={register} disabled={busy}>
+          {busy ? 'Waiting for authenticator...' : 'Register security key'}
+        </button>
+        {error && <p className="security-error">{error}</p>}
+        {ok && <p className="security-ok">{ok}</p>}
+      </section>
+
+      <section className="security-panel">
+        <h2 className="font-bold">Registered credentials</h2>
+        {credentials.length === 0 ? (
+          <p className="text-sm text-muted">No credential registered.</p>
+        ) : (
+          <ul className="security-list">
+            {credentials.map(credential => (
+              <li key={credential.id}>
+                <span className="font-mono text-xs">{credential.id.slice(0, 24)}...</span>
+                <span className="text-xs text-muted">counter {credential.counter}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="text-xs text-muted mt-3">Localhost or HTTPS is required by the WebAuthn API.</p>
+      </section>
     </div>
   )
 }

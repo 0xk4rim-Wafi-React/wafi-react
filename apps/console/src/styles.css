@@ -2214,6 +2214,23 @@ textarea:focus {
   text-align: center;
 }
 
+.login-sso {
+  width: 100%;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--border-hover);
+  border-radius: 10px;
+  background: rgba(120, 150, 255, 0.05);
+  color: var(--fg-primary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.login-sso:hover {
+  border-color: var(--accent);
+  background: rgba(0, 229, 195, 0.07);
+}
+
 .login-footer {
   display: flex;
   justify-content: space-between;
@@ -2741,4 +2758,103 @@ button:not(.logout):not(.login-submit):focus-visible {
   ::view-transition-new(root) {
     animation: none;
   }
+}
+
+/* Policy editor */
+.policy-modal {
+  width: min(980px, 96vw);
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+.policy-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.policy-form-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 0.75rem;
+}
+
+.policy-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(120, 150, 255, 0.025);
+}
+
+.policy-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.policy-section-head h3 {
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+}
+
+.policy-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.policy-row select {
+  flex: 1 1 110px;
+  min-width: 0;
+}
+
+.policy-row input {
+  flex: 2 1 170px;
+  min-width: 0;
+  padding: 0.45rem 0.55rem;
+  font-size: 0.75rem;
+}
+
+.policy-row select {
+  padding: 0.45rem 0.55rem;
+  font-size: 0.75rem;
+}
+
+.policy-add,
+.policy-remove {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--fg-secondary);
+  background: rgba(120, 150, 255, 0.04);
+}
+
+.policy-add:hover,
+.policy-remove:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.policy-hint {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--fg-muted);
+}
+
+.policy-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+@media (max-width: 720px) {
+  .policy-form-grid { grid-template-columns: 1fr; }
 }

@@ -24,7 +24,8 @@
     "db:push": "pnpm --filter=wafi-react-api run db:push",
     "db:seed": "pnpm --filter=wafi-react-api run db:seed",
     "db:studio": "pnpm --filter=wafi-react-api run db:studio",
-    "check:hygiene": "bash scripts/check-hygiene.sh"
+    "check:hygiene": "bash scripts/check-hygiene.sh",
+    "db:agent-key": "pnpm --filter=wafi-react-api run db:agent-key"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",

@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@simplewebauthn/browser": "^14.2.0",
     "motion": "^15.0.4",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",

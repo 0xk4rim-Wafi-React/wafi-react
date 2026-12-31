@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { policiesApi } from '../api/client'
 import { navigateWithTransition } from '../utils/viewTransition'
+import { PolicyForm, type PolicyFormValue } from '../components/PolicyForm'
 
 interface Policy {
   id: string
@@ -22,14 +23,14 @@ export function Policies() {
   const navigate = useNavigate()
   const [policies, setPolicies] = useState<Policy[]>([])
   const [loading, setLoading] = useState(true)
-  const [creating, setCreating] = useState(false)
+  const [showCreate, setShowCreate] = useState(false)
 
   useEffect(() => {
     loadPolicies()
   }, [])
 
   useEffect(() => {
-    const openCreate = () => document.getElementById('create-modal')?.classList.remove('hidden')
+    const openCreate = () => setShowCreate(true)
     window.addEventListener('wafi:new-policy', openCreate)
     return () => window.removeEventListener('wafi:new-policy', openCreate)
   }, [])
@@ -45,21 +46,13 @@ export function Policies() {
     }
   }
 
-  async function handleCreate(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const form = e.currentTarget
-    const formData = new FormData(form)
-    const name = formData.get('name') as string
-
+  async function handleCreate(value: PolicyFormValue) {
     try {
-      setCreating(true)
-      await policiesApi.create({ name, scopes: [], rules: [], allowlist: [], ttlSec: 3600 })
-      form.reset()
+      await policiesApi.create(value)
+      setShowCreate(false)
       await loadPolicies()
     } catch (error) {
-      alert(`Failed to create policy: ${error}`)
-    } finally {
-      setCreating(false)
+      throw new Error(error instanceof Error ? error.message : 'Failed to create policy')
     }
   }
 
@@ -76,7 +69,7 @@ export function Policies() {
         <div className="hero-chips">
           <button
             className="px-4 py-2 bg-accent text-primary rounded font-medium hover:bg-accent-hover transition-colors"
-            onClick={() => document.getElementById('create-modal')?.classList.remove('hidden')}
+            onClick={() => setShowCreate(true)}
           >
             + New Policy
           </button>
@@ -88,7 +81,7 @@ export function Policies() {
           <p className="text-muted mb-4">No policies yet</p>
           <button
             className="px-4 py-2 bg-accent text-primary rounded font-medium hover:bg-accent-hover transition-colors"
-            onClick={() => document.getElementById('create-modal')?.classList.remove('hidden')}
+            onClick={() => setShowCreate(true)}
           >
             Create First Policy
           </button>
@@ -161,24 +154,15 @@ export function Policies() {
       )}
 
       {/* Create Modal */}
-      <div id="create-modal" className="modal hidden">
-        <div className="modal-overlay" onClick={() => document.getElementById('create-modal')?.classList.add('hidden')}>
-          <div className="modal-content bg-secondary rounded border p-6 w-full max-w-md" onClick={e => e.stopPropagation()}>
+      <div className={`modal ${showCreate ? '' : 'hidden'}`}>
+        <div className="modal-overlay" onClick={() => setShowCreate(false)}>
+          <div className="modal-content policy-modal bg-secondary rounded border p-6" onClick={e => e.stopPropagation()}>
             <h2 className="text-xl font-bold mb-4">Create Policy</h2>
-            <form onSubmit={handleCreate} className="space-y-4">
-              <div>
-                <label className="block text-sm text-secondary mb-1">Name</label>
-                <input name="name" type="text" required placeholder="Production DNS Firewall" className="w-full" />
-              </div>
-              <div className="flex justify-end gap-2">
-                <button type="button" className="px-4 py-2 text-secondary hover:text-primary" onClick={() => document.getElementById('create-modal')?.classList.add('hidden')}>
-                  Cancel
-                </button>
-                <button type="submit" className="px-4 py-2 bg-accent text-primary rounded font-medium hover:bg-accent-hover transition-colors" disabled={creating}>
-                  {creating ? 'Creating...' : 'Create'}
-                </button>
-              </div>
-            </form>
+            <PolicyForm
+              submitLabel="Create policy"
+              onSubmit={handleCreate}
+              onCancel={() => setShowCreate(false)}
+            />
           </div>
         </div>
       </div>

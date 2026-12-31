@@ -23,7 +23,9 @@ export const planCommand = new Command('plan')
 
     try {
       // Fetch policy
-      const policy = await apiRequest('GET', `/api/v1/policies/${options.policyId || 'current'}`)
+      const policy = options.policyId
+        ? await apiRequest('GET', `/api/v1/policies/${options.policyId}`)
+        : await apiRequest('GET', '/api/v1/policies/current')
       console.log(`✅ Policy loaded: ${policy.name} (${policy.status})`)
 
       // Validate

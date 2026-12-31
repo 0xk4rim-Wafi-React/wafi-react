@@ -1,10 +1,11 @@
 // wafi-console - Login page
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.tsx'
+import { startOidc, type OidcConfig } from '../oidc'
 
 export function Login() {
   const { user, login } = useAuth()
@@ -14,6 +15,14 @@ export function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [oidc, setOidc] = useState<OidcConfig | null>(null)
+
+  useEffect(() => {
+    fetch('/api/v1/auth/oidc/config')
+      .then(response => response.json())
+      .then((config: OidcConfig) => setOidc(config))
+      .catch(() => setOidc(null))
+  }, [])
 
   if (user) return <Navigate to="/dashboard" replace />
 
@@ -113,6 +122,16 @@ export function Login() {
         </motion.button>
 
         <p className="login-hint">Demo: admin@demo.local / admin123</p>
+
+        {oidc?.enabled && (
+          <button
+            type="button"
+            className="login-sso"
+            onClick={() => startOidc(oidc).catch(err => setError(err instanceof Error ? err.message : 'SSO failed'))}
+          >
+            Continue with SSO
+          </button>
+        )}
 
         <div className="login-footer">
           <span>HS256 · 12h</span>

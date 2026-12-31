@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { policiesApi } from '../api/client'
+import { PolicyForm, type PolicyFormValue } from '../components/PolicyForm'
 
 interface Policy {
   id: string
@@ -22,6 +23,8 @@ export function PolicyDetail() {
   const [policy, setPolicy] = useState<Policy | null>(null)
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<'scopes' | 'rules' | 'allowlist' | 'revisions'>('scopes')
+  const [editOpen, setEditOpen] = useState(false)
+  const [finalizing, setFinalizing] = useState(false)
 
   useEffect(() => {
     if (id) loadPolicy()
@@ -35,6 +38,28 @@ export function PolicyDetail() {
       console.error('Failed to load policy:', error)
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function handleEdit(value: PolicyFormValue) {
+    try {
+      await policiesApi.update(policy!.id, value)
+      setEditOpen(false)
+      await loadPolicy()
+    } catch (error) {
+      throw new Error(error instanceof Error ? error.message : 'Update failed')
+    }
+  }
+
+  async function handleFinalize() {
+    setFinalizing(true)
+    try {
+      await policiesApi.finalize(policy!.id)
+      await loadPolicy()
+    } catch (error) {
+      alert(`Finalize failed: ${error}`)
+    } finally {
+      setFinalizing(false)
     }
   }
 
@@ -62,6 +87,16 @@ export function PolicyDetail() {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          {policy.status === 'draft' && (
+            <>
+              <button className="px-4 py-2 border border rounded text-sm hover:bg-tertiary transition-colors" onClick={() => setEditOpen(true)}>
+                Edit
+              </button>
+              <button className="px-4 py-2 bg-info text-primary rounded font-medium" onClick={handleFinalize} disabled={finalizing}>
+                {finalizing ? 'Finalizing...' : 'Finalize'}
+              </button>
+            </>
+          )}
           <Link to={`/policies/${policy.id}/deploy`} className="px-4 py-2 bg-accent text-primary rounded font-medium hover:bg-accent-hover transition-colors">
             Deploy
           </Link>
@@ -93,6 +128,25 @@ export function PolicyDetail() {
         {activeTab === 'rules' && <RulesPanel rules={policy.rules} />}
         {activeTab === 'allowlist' && <AllowlistPanel allowlist={policy.allowlist} />}
         {activeTab === 'revisions' && <RevisionsPanel policyId={policy.id} />}
+      </div>
+      <div className={`modal ${editOpen ? '' : 'hidden'}`}>
+        <div className="modal-overlay" onClick={() => setEditOpen(false)}>
+          <div className="modal-content policy-modal bg-secondary rounded border p-6" onClick={event => event.stopPropagation()}>
+            <h2 className="text-xl font-bold mb-4">Edit Policy</h2>
+            <PolicyForm
+              initial={{
+                name: policy.name,
+                ttlSec: policy.ttlSec,
+                scopes: policy.scopes,
+                rules: policy.rules,
+                allowlist: policy.allowlist
+              }}
+              submitLabel="Save changes"
+              onSubmit={handleEdit}
+              onCancel={() => setEditOpen(false)}
+            />
+          </div>
+        </div>
       </div>
     </div>
   )

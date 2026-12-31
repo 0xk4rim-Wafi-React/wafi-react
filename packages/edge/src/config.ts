@@ -12,6 +12,7 @@ const ConfigSchema = z.object({
   RPZ_ZONES: z.string().default('rpz.wafi.local'),
   RPZ_REFRESH_INTERVAL_MS: z.coerce.number().int().positive().default(60000),
   RPZ_NOTIFY_CMD: z.string().optional(), // e.g., "rndc reload"
+  RPZ_ZONE_DIR: z.string().default('/etc/wafi/zones'),
 
   // DoH/DoT
   DOH_LISTEN: z.string().default(':853'),
