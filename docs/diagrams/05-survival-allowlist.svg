@@ -1,42 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 340" role="img" aria-label="Survival allowlist four critical types">
-<title>Survival allowlist four critical types</title>
-<desc>Four critical infrastructure types never blocked by policy.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" role="img" aria-labelledby="title">
+<title id="title">Survival allowlist</title>
 <defs>
-<linearGradient id="grad" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
-<stop offset="0%" stop-color="#3b82f6"/>
-<stop offset="50%" stop-color="#60a5fa"/>
-<stop offset="100%" stop-color="#93c5fd"/>
-</linearGradient>
-<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
-<path d="M1 1L9 5L1 9" fill="none" stroke="url(#grad)" stroke-width="2"/>
-</marker>
+  <linearGradient id="brand" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#3b82f6"/>
+    <stop offset="50%" stop-color="#60a5fa"/>
+    <stop offset="100%" stop-color="#93c5fd"/>
+  </linearGradient>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+    <path d="M1 1 L9 5 L1 9" fill="none" stroke="url(#brand)" stroke-width="2.5"/>
+  </marker>
 </defs>
-<g fill="none" stroke="url(#grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-<rect x="50" y="110" width="200" height="120" rx="10"/>
-<path d="M250 170H320" marker-end="url(#a)"/>
-<rect x="350" y="30" width="160" height="100" rx="10"/>
-<rect x="540" y="30" width="160" height="100" rx="10"/>
-<rect x="730" y="30" width="160" height="100" rx="10"/>
-<rect x="350" y="160" width="160" height="100" rx="10"/>
-<rect x="540" y="160" width="160" height="100" rx="10"/>
-<rect x="730" y="160" width="160" height="100" rx="10"/>
-<path d="M250 170V80H350M250 170V210H350M250 170V80H540M250 170V210H540M250 170V80H730M250 170V210H730" marker-end="url(#a)"/>
+<g font-family="Inter,system-ui,sans-serif" fill="url(#brand)" stroke="url(#brand)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+
+<g fill="none">
+<rect x="355" y="145" width="290" height="90" rx="14"/>
+<rect x="45" y="35" width="240" height="75" rx="10"/><rect x="380" y="25" width="240" height="75" rx="10"/><rect x="715" y="35" width="240" height="75" rx="10"/>
+<rect x="45" y="285" width="240" height="75" rx="10"/><rect x="380" y="295" width="240" height="75" rx="10"/><rect x="715" y="285" width="240" height="75" rx="10"/>
+<path d="M390 145 L165 110 M500 145 V100 M610 145 L835 110 M390 235 L165 285 M500 235 V295 M610 235 L835 285" marker-end="url(#arrow)"/>
 </g>
-<g fill="url(#grad)" font-family="Inter,Arial,sans-serif">
-<text x="150" y="145" font-size="18" font-weight="700" text-anchor="middle">SURVIVAL</text>
-<text x="150" y="175" font-size="14" text-anchor="middle">ALLOWLIST</text>
-<text x="150" y="205" font-size="12" text-anchor="middle">never blocked</text>
-<text x="430" y="70" font-size="16" font-weight="700" text-anchor="middle">DNS</text>
-<text x="430" y="95" font-size="13" text-anchor="middle">resolvers · roots</text>
-<text x="620" y="70" font-size="16" font-weight="700" text-anchor="middle">NTP</text>
-<text x="620" y="95" font-size="13" text-anchor="middle">time sync</text>
-<text x="810" y="70" font-size="16" font-weight="700" text-anchor="middle">MONITORING</text>
-<text x="810" y="95" font-size="13" text-anchor="middle">metrics · logs · health</text>
-<text x="430" y="200" font-size="16" font-weight="700" text-anchor="middle">PAYMENT</text>
-<text x="430" y="225" font-size="13" text-anchor="middle">billing · transactions</text>
-<text x="620" y="200" font-size="16" font-weight="700" text-anchor="middle">CONTROL</text>
-<text x="620" y="225" font-size="13" text-anchor="middle">API · management</text>
-<text x="810" y="200" font-size="16" font-weight="700" text-anchor="middle">INFRA</text>
-<text x="810" y="225" font-size="13" text-anchor="middle">cloud · DNS · VPN</text>
+<g stroke="none" text-anchor="middle">
+<text x="500" y="182" font-size="20" font-weight="700">SURVIVAL</text><text x="500" y="211" font-size="20" font-weight="700">ALLOWLIST</text>
+<text x="165" y="82" font-size="19" font-weight="700">DNS</text><text x="500" y="72" font-size="19" font-weight="700">NTP</text><text x="835" y="82" font-size="19" font-weight="700">MONITORING</text>
+<text x="165" y="332" font-size="19" font-weight="700">PAYMENT</text><text x="500" y="342" font-size="19" font-weight="700">CONTROL</text><text x="835" y="332" font-size="19" font-weight="700">INFRA</text>
+</g>
 </g>
 </svg>
