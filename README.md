@@ -83,7 +83,7 @@ L'interface est construite comme un produit, pas comme une démo :
 - Captures réalisées avec le jeu de démonstration local.
 
 <p align="center">
-  <img src="https://github-readme-stats.vercel.app/api/pin/?username=0xk4rim-Wafi-React&repo=wafi-react&bg_color=05070f&title_color=00e5c3&text_color=a6b0c9&icon_color=8b5cf6&border_color=262b44&hide_border=false&show_owner=true" alt="Repository card">
+  <img src="docs/assets/readme/v2/repository-card.webp" alt="Wafi-React repository card" width="100%">
 </p>
 
 > [!TIP]
