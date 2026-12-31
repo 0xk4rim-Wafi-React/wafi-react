@@ -1,5 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="300" height="104" viewBox="0 0 300 104">
-<title>Wafi-React</title>
-<style>.t{font-family:Inter,Arial,sans-serif}.m{font-family:"JetBrains Mono","Courier New",monospace}</style><path d="M 0 -38 L 34 -23 L 34 3 C 34 25 18 42 0 52 C -18 42 -34 25 -34 3 L -34 -23 Z" transform="translate(48,52) scale(0.72)" fill="none" stroke="#0f0f1a" stroke-width="2.4" stroke-linejoin="round"/><path d="M 0 -38 L 34 -23 L 34 3 C 34 25 18 42 0 52 C -18 42 -34 25 -34 3 L -34 -23 Z" transform="translate(48,52) scale(0.5832)" fill="none" stroke="#00d4aa" stroke-width="2.4" stroke-linejoin="round"/><path d="M 0 -38 L 34 -23 L 34 3 C 34 25 18 42 0 52 C -18 42 -34 25 -34 3 L -34 -23 Z" transform="translate(48,52) scale(0.44639999999999996)" fill="none" stroke="#3742fa" stroke-width="2.4" stroke-linejoin="round"/>
-<text x="104" y="49" class="t" font-size="32" font-weight="700" letter-spacing=".64" fill="#0f0f1a">Wafi</text>
-<text x="104" y="76" class="t" font-size="24" fill="#666688">React</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 80" role="img" aria-labelledby="title">
+<title id="title">Wafi React logo lockup</title>
+<defs>
+  <linearGradient id="brand" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#3b82f6"/>
+    <stop offset="50%" stop-color="#60a5fa"/>
+    <stop offset="100%" stop-color="#93c5fd"/>
+  </linearGradient>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+    <path d="M1 1 L9 5 L1 9" fill="none" stroke="url(#brand)" stroke-width="2.5"/>
+  </marker>
+</defs>
+<g font-family="Inter,system-ui,sans-serif" fill="url(#brand)" stroke="url(#brand)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+
+<g fill="none">
+<path d="M42 8 L67 22 V50 L42 66 L17 50 V22 Z" stroke-width="3"/>
+<path d="M42 15 L60 25 V47 L42 59 L24 47 V25 Z" stroke-width="3"/>
+<path d="M42 22 L53 29 V43 L42 51 L31 43 V29 Z" stroke-width="3"/>
+</g>
+<g stroke="none">
+<text x="88" y="42" font-size="32" font-weight="700">Wafi</text>
+<text x="89" y="68" font-size="24" font-weight="400" opacity="0.7">React</text>
+</g>
+</g>
+</svg>
