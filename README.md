@@ -162,32 +162,53 @@ Une **source unique** (Policy + Allowlist + Scopes + Rules) - **4 artefacts sign
 
 Chaque artefact porte un **hash deterministe (SHA-256)** et un **manifest JWS signe** - verification d'integrite avant application.
 
-## Quickstart
+## Quickstart (developpement local)
+
+**Prerequis** : Node (voir `.nvmrc`), pnpm 9+, PostgreSQL 15+ ou Docker.
 
 ```bash
-# 1. Install dependencies
-pnpm install
+git clone https://github.com/0xk4rim-Wafi-React/wafi-react.git
+cd wafi-react
+pnpm install --frozen-lockfile
 
-# 2. Build all packages
+# 1. Variables locales, jamais commitees
+./scripts/setup-env.sh
+
+# 2. Base de donnees
+docker compose up -d --wait db
+pnpm db:push
+pnpm db:seed
+
+# 3. Verification
 pnpm build
-
-# 3. Typecheck (zero errors)
 pnpm typecheck
-
-# 4. Run tests (all pass)
 pnpm test
 
-# 5. Start API (requires PostgreSQL 15+)
-cd packages/api && pnpm dev
-
-# 6. Start console (React + Vite)
-cd apps/console && pnpm dev
-
-# 7. Run edge agent (requires TENANT_ID, API_KEY)
-cd packages/edge && TENANT_ID=xxx API_KEY=xxx pnpm dev
+# 4. Services
+pnpm dev:api       # http://localhost:3000, health /healthz, JWKS /.well-known/jwks.json
+pnpm dev:console   # http://localhost:5173
 ```
 
-**Prerequis** : Node >= 20, pnpm >= 9, PostgreSQL 15+
+Connexion : `admin@demo.local` / `admin123`.
+Les comptes operator, approver et viewer sont aussi seedes avec le meme mot de passe.
+
+Sans Docker, creer un role et une base PostgreSQL 15+ equivalents et conserver la meme `DATABASE_URL` dans `packages/api/.env`.
+
+Agent edge, optionnel :
+
+```bash
+cd packages/edge
+TENANT_ID=00000000-0000-0000-0000-000000000001 \
+API_KEY=wafi_live_<tenant-uuid> \
+API_URL=http://localhost:3000 pnpm dev
+# API_KEY format: wafi_live_ followed by the tenant UUID
+# health: http://localhost:9090/healthz
+```
+
+Notes :
+- `.env` vit dans `packages/api/.env`, genere par le script et ignore par git.
+- `/docs` n'est pas expose dans cette version.
+- La telemetrie du cockpit attend un flux edge. Sans agent, les courbes restent en attente.
 
 ## Red / Blue / Purple Team Visuals
 

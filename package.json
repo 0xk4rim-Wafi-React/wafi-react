@@ -9,8 +9,15 @@
     "lint": "pnpm --filter='*' run lint",
     "typecheck": "pnpm --filter='*' run typecheck",
     "test": "pnpm --filter='*' run test",
+    "dev:api": "pnpm --filter=wafi-react-api dev",
+    "dev:console": "pnpm --filter=wafi-console dev",
+    "dev:edge": "pnpm --filter=wafi-react-edge dev",
+    "setup:env": "bash scripts/setup-env.sh",
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose down",
     "db:generate": "pnpm --filter=wafi-react-api run db:generate",
     "db:push": "pnpm --filter=wafi-react-api run db:push",
+    "db:seed": "pnpm --filter=wafi-react-api run db:seed",
     "db:studio": "pnpm --filter=wafi-react-api run db:studio"
   },
   "devDependencies": {

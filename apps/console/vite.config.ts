@@ -1,5 +1,6 @@
 // wafi-console - Vite config
 
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -24,8 +25,8 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@wafi/core': '/home/karim/wafi-react/packages/core/src',
-      '@wafi/sdk': '/home/karim/wafi-react/packages/sdk/src'
+      '@wafi/core': fileURLToPath(new URL('../../packages/core/src', import.meta.url)),
+      '@wafi/sdk': fileURLToPath(new URL('../../packages/sdk/src', import.meta.url))
     }
   }
 })

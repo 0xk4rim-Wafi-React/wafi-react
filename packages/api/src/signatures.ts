@@ -2,6 +2,7 @@
 // Manifest signing, key rotation with 24h grace period.
 
 import { SignJWT, jwtVerify, JWTPayload } from 'jose'
+import { createPrivateKey, createPublicKey, type KeyObject } from 'node:crypto'
 import { db } from './db.js'
 import { signingKeys } from './schema.js'
 import { eq, desc } from 'drizzle-orm'
@@ -37,6 +38,23 @@ function base64ToUint8Array(b64: string): Uint8Array {
 
 function uint8ArrayToBase64(arr: Uint8Array): string {
   return Buffer.from(arr).toString('base64')
+}
+
+// Ed25519 keys are stored as base64 DER: PKCS#8 for the private key, SPKI for
+// the public key. jose only accepts KeyObject, CryptoKey or JWK, so DER is
+// converted here before signing and verification.
+function privateKeyObject(der: Uint8Array): KeyObject {
+  return createPrivateKey({ key: Buffer.from(der), format: 'der', type: 'pkcs8' })
+}
+
+function publicKeyObject(der: Uint8Array): KeyObject {
+  return createPublicKey({ key: Buffer.from(der), format: 'der', type: 'spki' })
+}
+
+function publicJwkX(der: Uint8Array): string {
+  const jwk = publicKeyObject(der).export({ format: 'jwk' }) as { x?: string }
+  if (!jwk.x) throw new Error('Invalid Ed25519 public key')
+  return jwk.x
 }
 
 export async function initSigningKeys(): Promise<void> {
@@ -81,11 +99,11 @@ async function generateAndStoreKeyPair(kid: string): Promise<void> {
     ['sign', 'verify']
   )
 
-  const pubKeyRaw = await crypto.subtle.exportKey('raw', publicKey)
-  const privKeyRaw = await crypto.subtle.exportKey('raw', privateKey)
+  const pubKeyDer = await crypto.subtle.exportKey('spki', publicKey)
+  const privKeyDer = await crypto.subtle.exportKey('pkcs8', privateKey)
 
-  const pubB64 = uint8ArrayToBase64(new Uint8Array(pubKeyRaw))
-  const privB64 = uint8ArrayToBase64(new Uint8Array(privKeyRaw))
+  const pubB64 = uint8ArrayToBase64(new Uint8Array(pubKeyDer))
+  const privB64 = uint8ArrayToBase64(new Uint8Array(privKeyDer))
 
   await db.insert(signingKeys).values({
     kid,
@@ -145,7 +163,7 @@ export async function signManifest(payload: ManifestPayload): Promise<ManifestJW
     .setIssuedAt()
     .setExpirationTime(Math.floor(new Date(payload.expiresAt).getTime() / 1000))
     .setJti(crypto.randomUUID())
-    .sign(currentKeyPair.privateKey)
+    .sign(privateKeyObject(currentKeyPair.privateKey))
 
   return {
     payload,
@@ -158,7 +176,7 @@ export async function verifyManifestJWS(jws: string): Promise<{ payload: Manifes
   // Try current key first
   for (const keyPair of allKeyPairs) {
     try {
-      const { payload } = await jwtVerify(jws, keyPair.publicKey, {
+      const { payload } = await jwtVerify(jws, publicKeyObject(keyPair.publicKey), {
         issuer: 'urn:wafi-react:policy',
         algorithms: ['EdDSA']
       })
@@ -193,7 +211,7 @@ export function generateJWKS(): JWKSResponse {
         kty: 'OKP' as const,
         crv: 'Ed25519' as const,
         kid: k.kid,
-        x: uint8ArrayToBase64(k.publicKey).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, ''),
+        x: publicJwkX(k.publicKey),
         use: 'sig' as const,
         alg: 'EdDSA' as const
       }))

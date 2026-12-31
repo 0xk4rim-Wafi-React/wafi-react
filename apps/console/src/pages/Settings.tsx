@@ -22,9 +22,15 @@ export function Settings() {
 
   return (
     <div className="settings-page">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold">Settings</h1>
-        <p className="text-secondary mt-1">System configuration</p>
+      <header className="page-hero">
+        <div>
+          <p className="eyebrow">System</p>
+          <h1 className="page-title">Settings</h1>
+          <p className="page-sub">Tenant identity, signing keys and edge integrations.</p>
+        </div>
+        <div className="hero-chips">
+          <span className="chip">Control plane</span>
+        </div>
       </header>
 
       <div className="border-b border mb-6">
