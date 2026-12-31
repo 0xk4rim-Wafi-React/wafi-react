@@ -2,6 +2,9 @@
 
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { Layout } from './components/Layout'
+import { Scene } from './components/Scene'
+import { BootOverlay } from './components/BootOverlay'
+import { Login } from './pages/Login'
 import { Dashboard } from './pages/Dashboard'
 import { Policies } from './pages/Policies'
 import { PolicyDetail } from './pages/PolicyDetail'
@@ -20,19 +23,24 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 export function App() {
   return (
-    <ProtectedRoute>
+    <>
+      <Scene />
+      <div className="grain" aria-hidden="true" />
+      <BootOverlay />
       <Routes>
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route element={<Layout />}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/policies" element={<Policies />} />
-          <Route path="/policies/:id" element={<PolicyDetail />} />
-          <Route path="/policies/:id/deploy" element={<DeployCockpit />} />
-          <Route path="/allowlist" element={<Allowlist />} />
-          <Route path="/audit" element={<Audit />} />
-          <Route path="/settings" element={<Settings />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+          <Route index element={<Navigate to="/dashboard" replace />} />
+          <Route path="dashboard" element={<Dashboard />} />
+          <Route path="policies" element={<Policies />} />
+          <Route path="policies/:id" element={<PolicyDetail />} />
+          <Route path="policies/:id/deploy" element={<DeployCockpit />} />
+          <Route path="allowlist" element={<Allowlist />} />
+          <Route path="audit" element={<Audit />} />
+          <Route path="settings" element={<Settings />} />
         </Route>
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
-    </ProtectedRoute>
+    </>
   )
 }

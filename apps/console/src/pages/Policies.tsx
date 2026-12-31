@@ -1,8 +1,9 @@
 // wafi-console - Policies list page
 
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { policiesApi } from '../api/client'
+import { navigateWithTransition } from '../utils/viewTransition'
 
 interface Policy {
   id: string
@@ -18,12 +19,19 @@ interface Policy {
 }
 
 export function Policies() {
+  const navigate = useNavigate()
   const [policies, setPolicies] = useState<Policy[]>([])
   const [loading, setLoading] = useState(true)
   const [creating, setCreating] = useState(false)
 
   useEffect(() => {
     loadPolicies()
+  }, [])
+
+  useEffect(() => {
+    const openCreate = () => document.getElementById('create-modal')?.classList.remove('hidden')
+    window.addEventListener('wafi:new-policy', openCreate)
+    return () => window.removeEventListener('wafi:new-policy', openCreate)
   }, [])
 
   async function loadPolicies() {
@@ -59,17 +67,20 @@ export function Policies() {
 
   return (
     <div className="policies-page">
-      <header className="flex items-center justify-between mb-6">
+      <header className="page-hero">
         <div>
-          <h1 className="text-2xl font-bold">Policies</h1>
-          <p className="text-secondary mt-1">Manage DNS firewall policies</p>
+          <p className="eyebrow">Perimeters</p>
+          <h1 className="page-title">Policies</h1>
+          <p className="page-sub">Draft, validate and deploy DNS firewall perimeters.</p>
         </div>
-        <button
-          className="px-4 py-2 bg-accent text-primary rounded font-medium hover:bg-accent-hover transition-colors"
-          onClick={() => document.getElementById('create-modal')?.classList.remove('hidden')}
-        >
-          + New Policy
-        </button>
+        <div className="hero-chips">
+          <button
+            className="px-4 py-2 bg-accent text-primary rounded font-medium hover:bg-accent-hover transition-colors"
+            onClick={() => document.getElementById('create-modal')?.classList.remove('hidden')}
+          >
+            + New Policy
+          </button>
+        </div>
       </header>
 
       {policies.length === 0 ? (
@@ -101,7 +112,16 @@ export function Policies() {
               {policies.map(policy => (
                 <tr key={policy.id} className="border-b border hover:bg-tertiary transition-colors">
                   <td className="p-4">
-                    <Link to={`/policies/${policy.id}`} className="font-medium hover:text-accent">
+                    <Link
+                      to={`/policies/${policy.id}`}
+                      className="font-medium hover:text-accent"
+                      style={{ viewTransitionName: `policy-${policy.id}` }}
+                      onClick={(event) => {
+                        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                        event.preventDefault()
+                        navigateWithTransition(navigate, `/policies/${policy.id}`)
+                      }}
+                    >
                       {policy.name}
                     </Link>
                     <p className="text-xs text-muted">{policy.id.slice(0, 8)}...</p>
