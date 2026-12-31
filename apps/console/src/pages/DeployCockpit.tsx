@@ -1,11 +1,24 @@
-// wafi-console - Deploy Cockpit
-// TTL countdown, sparklines, rollback button with WebAuthn.
+// wafi-console - Deploy cockpit
+// TTL gauge, live telemetry, guarded actions and event feed.
 
-import { useEffect, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { motion, useReducedMotion } from 'motion/react'
 import { policiesApi } from '../api/client'
+import { navigateWithTransition } from '../utils/viewTransition'
 
-interface SparklinePoint {
+interface PolicyDetailData {
+  id: string
+  name: string
+  status: string
+  ttlSec: number
+  currentRevisionId: string | null
+  updatedAt: string
+  allowlist?: Array<{ id: string; type: string; value: string; reason: string }>
+}
+
+interface MetricPoint {
   timestamp: string
   blockedCount: number
   nxdomainCount: number
@@ -15,284 +28,571 @@ interface SparklinePoint {
   falsePositiveEstimate: number
 }
 
-export function DeployCockpit() {
-  const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
-  const [policy, setPolicy] = useState<any>(null)
-  const [revision, setRevision] = useState<any>(null)
-  const [metrics, setMetrics] = useState<SparklinePoint[]>([])
-  const [ttlRemaining, setTtlRemaining] = useState(0)
-  const [connected, setConnected] = useState(false)
-  const [eventSource, setEventSource] = useState<EventSource | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [rollingBack, setRollingBack] = useState(false)
+type Tone = 'info' | 'ok' | 'warn' | 'error'
 
-  useEffect(() => {
-    if (id) loadData()
-    return () => eventSource?.close()
-  }, [id])
-
-  async function loadData() {
-    try {
-      const policyData = await policiesApi.get(id!)
-      setPolicy(policyData)
-
-      if (policyData.currentRevisionId) {
-        // In production, fetch revision details
-        setRevision({ id: policyData.currentRevisionId, status: policyData.status })
-      }
-
-      // Connect to SSE for live metrics
-      connectSSE()
-    } catch (error) {
-      console.error('Failed to load deploy data:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  function connectSSE() {
-    if (!revision?.id) return
-
-    const es = new EventSource(`/api/v1/metrics/stream?revision_id=${revision.id}`)
-    setEventSource(es)
-
-    es.onopen = () => setConnected(true)
-    es.onerror = () => setConnected(false)
-
-    es.addEventListener('sparkline', (event) => {
-      const point = JSON.parse(event.data)
-      setMetrics(prev => [...prev.slice(-59), point]) // Keep last 60 points
-    })
-
-    es.addEventListener('alert', (event) => {
-      const alert = JSON.parse(event.data)
-      console.warn('🚨 Alert:', alert)
-      // Show toast notification
-    })
-  }
-
-  // TTL countdown
-  useEffect(() => {
-    if (!revision?.deployedAt) return
-
-    const updateTTL = () => {
-      const deployed = new Date(revision.deployedAt).getTime()
-      const ttlMs = (policy?.ttlSec || 3600) * 1000
-      const remaining = Math.max(0, deployed + ttlMs - Date.now())
-      setTtlRemaining(remaining)
-    }
-
-    updateTTL()
-    const interval = setInterval(updateTTL, 1000)
-    return () => clearInterval(interval)
-  }, [revision?.deployedAt, policy?.ttlSec])
-
-  async function handleRollback() {
-    if (!confirm('Rollback to previous revision? This requires WebAuthn verification.')) return
-
-    try {
-      setRollingBack(true)
-      // In production, trigger WebAuthn flow
-      await policiesApi.rollback(policy.id, {
-        revisionId: revision.id,
-        targetRevisionId: 'previous', // Would be actual N-1 revision
-        confirmKeyword: 'ROLLBACK',
-        webauthnCredentialId: 'cred_1',
-        assertion: {}
-      })
-      navigate(`/policies/${id}`)
-    } catch (error) {
-      alert(`Rollback failed: ${error}`)
-    } finally {
-      setRollingBack(false)
-    }
-  }
-
-  async function promoteGlobal() {
-    if (!confirm('Promote canary to global? This will activate the policy for all traffic.')) return
-    try {
-      await policiesApi.promoteGlobal(policy.id, revision.id)
-      window.location.reload()
-    } catch (error) {
-      alert(`Promote failed: ${error}`)
-    }
-  }
-
-  if (loading) return <div className="loading">Loading deploy cockpit...</div>
-  if (!policy) return <div className="text-danger">Policy not found</div>
-
-  const status = revision?.status || policy.status
-  const isCanary = status === 'canary'
-  const isActive = status === 'active'
-
-  return (
-    <div className="deploy-cockpit">
-      <header className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold">Deploy Cockpit</h1>
-          <p className="text-secondary mt-1">{policy.name} • Revision: {revision?.id?.slice(0, 12) || 'N/A'}</p>
-        </div>
-        <div className="flex items-center gap-4">
-          <ConnectionStatus connected={connected} />
-          <StatusBadge status={status} />
-        </div>
-      </header>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-        {/* TTL Countdown */}
-        <div className={`bg-secondary rounded border p-6 ${isActive && ttlRemaining < 300000 ? 'border-warning' : ''}`}>
-          <h3 className="font-bold mb-4 flex items-center gap-2">⏱️ TTL Countdown</h3>
-          <div className="text-4xl font-mono font-bold tabular-nums mb-2">
-            {formatDuration(ttlRemaining)}
-          </div>
-          <div className="text-sm text-secondary">
-            {isActive ? 'Auto-rollback on expiry' : 'Not deployed'}
-          </div>
-          {isActive && ttlRemaining < 300000 && (
-            <div className="mt-3 p-3 bg-warning/10 border border-warning rounded text-warning text-sm">
-              ⚠️ TTL expires in &lt; 5 minutes
-            </div>
-          )}
-        </div>
-
-        {/* Key Metrics */}
-        <div className="bg-secondary rounded border p-6">
-          <h3 className="font-bold mb-4">📊 Key Metrics</h3>
-          <div className="space-y-3">
-            <MetricRow label="Blocked" value={metrics[metrics.length - 1]?.blockedCount || 0} />
-            <MetricRow label="NXDOMAIN" value={metrics[metrics.length - 1]?.nxdomainCount || 0} />
-            <MetricRow label="HTTP Errors" value={metrics[metrics.length - 1]?.httpErrors || 0} />
-            <MetricRow label="Latency P50" value={`${metrics[metrics.length - 1]?.latencyP50 || 0}ms`} />
-            <MetricRow label="Latency P95" value={`${metrics[metrics.length - 1]?.latencyP95 || 0}ms`} />
-            <MetricRow label="False Positives" value={metrics[metrics.length - 1]?.falsePositiveEstimate || 0} />
-          </div>
-        </div>
-
-        {/* Actions */}
-        <div className="bg-secondary rounded border p-6">
-          <h3 className="font-bold mb-4">🎮 Actions</h3>
-          <div className="space-y-3">
-            {isCanary && (
-              <button
-                className="w-full px-4 py-3 bg-accent text-primary rounded font-medium hover:bg-accent-hover transition-colors"
-                onClick={promoteGlobal}
-              >
-                🌍 Promote to Global
-              </button>
-            )}
-            {(isCanary || isActive) && (
-              <button
-                className="w-full px-4 py-3 bg-danger text-primary rounded font-medium hover:bg-danger/80 transition-colors"
-                onClick={handleRollback}
-                disabled={rollingBack}
-              >
-                {rollingBack ? '🔄 Rolling back...' : '🔄 Rollback (WebAuthn)'}
-              </button>
-            )}
-            <div className="pt-3 border-t border text-sm text-muted">
-              <p>Rollback requires:</p>
-              <ul className="list-disc list-inside mt-1 space-y-1">
-                <li>WebAuthn authentication</li>
-                <li>Keyword: ROLLBACK</li>
-                <li>Approver/Admin role</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Sparklines */}
-      <div className="bg-secondary rounded border p-6">
-        <h3 className="font-bold mb-4">📈 Live Sparklines (1Hz)</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <SparklineChart
-            data={metrics.map(m => m.blockedCount)}
-            label="Blocked/s"
-            color="var(--danger)"
-          />
-          <SparklineChart
-            data={metrics.map(m => m.nxdomainCount)}
-            label="NXDOMAIN/s"
-            color="var(--warning)"
-          />
-          <SparklineChart
-            data={metrics.map(m => m.latencyP50)}
-            label="Latency P50 (ms)"
-            color="var(--info)"
-          />
-          <SparklineChart
-            data={metrics.map(m => m.latencyP95)}
-            label="Latency P95 (ms)"
-            color="var(--accent)"
-          />
-        </div>
-      </div>
-    </div>
-  )
+interface FeedEvent {
+  id: string
+  at: number
+  title: string
+  detail: string
+  tone: Tone
 }
 
-function ConnectionStatus({ connected }: { connected: boolean }) {
-  return (
-    <span className={`flex items-center gap-1 text-sm ${connected ? 'text-accent' : 'text-danger'}`}>
-      <span className={`w-2 h-2 rounded-full ${connected ? 'bg-accent' : 'bg-danger'}`} />
-      {connected ? 'LIVE' : 'DISCONNECTED'}
-    </span>
-  )
+const STATUS_LABELS: Record<string, string> = {
+  draft: 'DRAFT',
+  plan_fige: 'PLAN FIGÉ',
+  canary: 'CANARY',
+  active: 'ACTIVE',
+  rolled_back: 'ROLLED BACK'
 }
 
-function StatusBadge({ status }: { status: string }) {
-  const colors: Record<string, string> = {
-    active: 'text-accent', canary: 'text-warning', plan_fige: 'text-info', draft: 'text-muted', rolled_back: 'text-danger'
-  }
-  return <span className={`px-2 py-1 rounded text-xs font-medium bg-current/20 ${colors[status] || ''}`}>{status.toUpperCase()}</span>
+const STATUS_COLORS: Record<string, string> = {
+  draft: 'var(--fg-muted)',
+  plan_fige: 'var(--info)',
+  canary: 'var(--warning)',
+  active: 'var(--accent)',
+  rolled_back: 'var(--danger)'
 }
 
-function MetricRow({ label, value }: { label: string; value: string | number }) {
-  return (
-    <div className="flex justify-between text-sm">
-      <span className="text-secondary">{label}</span>
-      <span className="font-mono font-medium">{value}</span>
-    </div>
-  )
-}
-
-function SparklineChart({ data, label, color }: { data: number[]; label: string; color: string }) {
-  if (data.length < 2) return <div className="h-32 flex items-center justify-center text-muted">Waiting for data...</div>
-
-  const max = Math.max(...data, 1)
-  const points = data.map((v, i) => `${(i / (data.length - 1)) * 100}%,${100 - (v / max) * 90}%`).join(' ')
-
-  return (
-    <div className="h-32 relative">
-      <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="grad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={color} stopOpacity="0.3" />
-            <stop offset="100%" stopColor={color} stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path
-          d={`M${points} L100,100 L0,100 Z`}
-          fill="url(#grad)"
-        />
-        <polyline
-          points={points}
-          fill="none"
-          stroke={color}
-          strokeWidth="1.5"
-        />
-      </svg>
-      <div className="absolute bottom-2 left-2 text-xs text-secondary">{label}</div>
-      <div className="absolute top-2 right-2 text-xs font-mono text-secondary">{data[data.length - 1] || 0}</div>
-    </div>
-  )
-}
+const STAGES = [
+  { key: 'draft', label: 'Draft' },
+  { key: 'plan_fige', label: 'Plan figé' },
+  { key: 'canary', label: 'Canary' },
+  { key: 'active', label: 'Active' }
+]
 
 function formatDuration(ms: number): string {
   if (ms <= 0) return '00:00:00'
-  const h = Math.floor(ms / 3600000)
-  const m = Math.floor((ms % 3600000) / 60000)
-  const s = Math.floor((ms % 60000) / 1000)
-  return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
+  const total = Math.floor(ms / 1000)
+  const h = Math.floor(total / 3600)
+  const m = Math.floor((total % 3600) / 60)
+  const s = total % 60
+  return [h, m, s].map(value => value.toString().padStart(2, '0')).join(':')
+}
+
+function formatTime(at: number): string {
+  return new Date(at).toISOString().slice(11, 19)
+}
+
+function Sparkline({ data, label, unit, color }: { data: number[]; label: string; unit: string; color: string }) {
+  const gradientId = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const latest = data[data.length - 1] ?? 0
+  const max = Math.max(1, ...data)
+  const points = data.length > 1
+    ? data.map((value, index) => `${(index / (data.length - 1)) * 100},${100 - (value / max) * 92}`).join(' ')
+    : ''
+
+  return (
+    <div className="mini-chart">
+      <div className="mini-chart-head">
+        <span>{label}</span>
+        <strong style={{ color }}>{latest}{unit}</strong>
+      </div>
+      {points ? (
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="mini-chart-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id={`grad-${gradientId}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={color} stopOpacity="0.35" />
+              <stop offset="100%" stopColor={color} stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <polygon points={`0,100 ${points} 100,100`} fill={`url(#grad-${gradientId})`} />
+          <polyline
+            points={points}
+            fill="none"
+            stroke={color}
+            strokeWidth="1.6"
+            vectorEffect="non-scaling-stroke"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+        </svg>
+      ) : (
+        <div className="mini-chart-empty" aria-hidden="true">
+          <span />
+          <p>Awaiting edge telemetry</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function DeployCockpit() {
+  const { id } = useParams<{ id: string }>()
+  const navigate = useNavigate()
+  const reduce = useReducedMotion()
+
+  const [policy, setPolicy] = useState<PolicyDetailData | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [connected, setConnected] = useState(false)
+  const [metrics, setMetrics] = useState<MetricPoint[]>([])
+  const [events, setEvents] = useState<FeedEvent[]>([])
+  const [acting, setActing] = useState<'canary' | 'promote' | null>(null)
+  const [now, setNow] = useState(() => Date.now())
+  const eventId = useRef(0)
+
+  const pushEvent = useCallback((title: string, detail: string, tone: Tone = 'info') => {
+    eventId.current += 1
+    const event: FeedEvent = {
+      id: `evt-${eventId.current}`,
+      at: Date.now(),
+      title,
+      detail,
+      tone
+    }
+    setEvents(previous => [event, ...previous].slice(0, 24))
+  }, [])
+
+  const loadPolicy = useCallback(async () => {
+    if (!id) return
+    try {
+      const data = await policiesApi.get(id)
+      setPolicy(data)
+      setError(null)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load policy')
+    } finally {
+      setLoading(false)
+    }
+  }, [id])
+
+  useEffect(() => {
+    loadPolicy()
+  }, [loadPolicy])
+
+  useEffect(() => {
+    if (policy) pushEvent('Policy snapshot loaded', `${policy.name} · ${policy.status}`, 'info')
+  }, [policy?.id, pushEvent])
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const revisionId = policy?.currentRevisionId ?? null
+
+  useEffect(() => {
+    if (!revisionId) {
+      setConnected(false)
+      return
+    }
+
+    const token = localStorage.getItem('wafi_token')
+    const controller = new AbortController()
+    let buffer = ''
+    let closed = false
+
+    const handleFrame = (frame: string) => {
+      const event = /^event: (.+)$/m.exec(frame)?.[1]
+      const data = frame
+        .split('\n')
+        .filter(line => line.startsWith('data:'))
+        .map(line => line.slice(5).trim())
+        .join('\n')
+      if (!event || !data) return
+
+      try {
+        const payload = JSON.parse(data)
+        if (event === 'sparkline') {
+          setMetrics(previous => [...previous.slice(-59), payload as MetricPoint])
+        }
+        if (event === 'alert') {
+          pushEvent(
+            `Alert · ${String(payload.type ?? 'signal').toUpperCase()}`,
+            `${payload.source ?? 'edge'} → ${payload.target ?? 'unknown'}`,
+            payload.severity === 'critical' ? 'error' : 'warn'
+          )
+        }
+      } catch {
+        // Ignore malformed frames.
+      }
+    }
+
+    const connect = async () => {
+      try {
+        const response = await fetch(
+          `/api/v1/metrics/stream?revision_id=${encodeURIComponent(revisionId)}`,
+          {
+            headers: token ? { Authorization: `Bearer ${token}` } : {},
+            signal: controller.signal
+          }
+        )
+        if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`)
+        setConnected(true)
+        pushEvent('Telemetry stream connected', `revision ${revisionId.slice(0, 12)}`, 'ok')
+
+        const reader = response.body.getReader()
+        const decoder = new TextDecoder()
+
+        while (true) {
+          const { value, done } = await reader.read()
+          if (done) break
+          buffer += decoder.decode(value, { stream: true })
+          let boundary = buffer.indexOf('\n\n')
+          while (boundary >= 0) {
+            const frame = buffer.slice(0, boundary)
+            buffer = buffer.slice(boundary + 2)
+            handleFrame(frame)
+            boundary = buffer.indexOf('\n\n')
+          }
+        }
+      } catch {
+        if (!controller.signal.aborted && !closed) {
+          setConnected(false)
+          pushEvent('Telemetry stream lost', 'Edge agent not reporting', 'warn')
+        }
+      }
+    }
+
+    connect()
+
+    return () => {
+      closed = true
+      controller.abort()
+      setConnected(false)
+    }
+  }, [revisionId, pushEvent])
+
+  const latest = metrics[metrics.length - 1]
+
+  const deployed = policy ? ['canary', 'active', 'rolled_back'].includes(policy.status) : false
+  const ttlTotal = (policy?.ttlSec ?? 3600) * 1000
+  const deployedAt = deployed && policy ? new Date(policy.updatedAt).getTime() : 0
+  const remaining = deployed ? Math.max(0, deployedAt + ttlTotal - now) : 0
+  const ratio = deployed && ttlTotal > 0 ? Math.min(1, remaining / ttlTotal) : 0
+  const circumference = 2 * Math.PI * 54
+  const gaugeOffset = circumference * (1 - ratio)
+
+  const allowlist = policy?.allowlist ?? []
+  const allowlistPatterns = useMemo(() => [
+    /auth|login|sso|identity/i,
+    /ntp|time/i,
+    /monitor|metric|prometheus|grafana|datadog|alert/i,
+    /payment|billing|stripe|paypal|adyen/i
+  ], [])
+  const allowlistOk = allowlistPatterns.every(pattern =>
+    allowlist.some(entry => entry.type === 'domain' && pattern.test(entry.value))
+  )
+
+  const checks: Array<{ label: string; detail: string; state: 'ok' | 'warn' | 'pending' }> = policy
+    ? [
+        {
+          label: 'Signed manifest',
+          detail: policy.currentRevisionId ? 'Ed25519 JWS issued' : 'Finalize required',
+          state: policy.currentRevisionId ? 'ok' : 'pending'
+        },
+        {
+          label: 'Survival allowlist',
+          detail: allowlistOk ? `${allowlist.length} entries · 4 critical types` : 'Missing critical entries',
+          state: allowlistOk ? 'ok' : 'warn'
+        },
+        {
+          label: 'TTL bounds',
+          detail: `${policy.ttlSec}s · 300 to 86400`,
+          state: policy.ttlSec >= 300 && policy.ttlSec <= 86400 ? 'ok' : 'warn'
+        },
+        {
+          label: 'Approver flow',
+          detail: policy.status === 'draft' ? 'Awaiting finalize' : 'Approver revision present',
+          state: policy.status === 'draft' ? 'pending' : 'ok'
+        },
+        {
+          label: 'Live telemetry',
+          detail: connected ? 'SSE connected' : 'No edge stream',
+          state: connected ? 'ok' : 'pending'
+        }
+      ]
+    : []
+
+  async function runAction(kind: 'canary' | 'promote') {
+    if (!policy?.currentRevisionId) return
+    setActing(kind)
+    setError(null)
+    try {
+      if (kind === 'canary') {
+        await policiesApi.deployCanary(policy.id, policy.currentRevisionId)
+        pushEvent('Canary deployment accepted', policy.name, 'ok')
+      } else {
+        await policiesApi.promoteGlobal(policy.id, policy.currentRevisionId)
+        pushEvent('Global promotion accepted', policy.name, 'ok')
+      }
+      await loadPolicy()
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Action failed'
+      setError(message)
+      pushEvent('Action failed', message, 'error')
+    } finally {
+      setActing(null)
+    }
+  }
+
+  if (loading) return <div className="loading">Loading cockpit...</div>
+
+  if (!policy) {
+    return (
+      <div className="cockpit-empty panel">
+        <p>Policy not found.</p>
+        <Link to="/policies" className="text-accent text-sm">← Back to policies</Link>
+      </div>
+    )
+  }
+
+  const statusColor = STATUS_COLORS[policy.status] ?? 'var(--fg-muted)'
+  const stageIndex = STAGES.findIndex(stage => stage.key === policy.status)
+
+  return (
+    <div className="cockpit">
+      <header className="page-hero">
+        <div>
+          <Link
+            to="/policies"
+            className="text-secondary hover:text-primary text-sm mb-2 inline-block"
+            onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+              event.preventDefault()
+              navigateWithTransition(navigate, '/policies')
+            }}
+          >
+            ← Back to policies
+          </Link>
+          <p className="eyebrow">Deployment</p>
+          <h1 className="page-title">Deploy Cockpit</h1>
+          <p className="page-sub">
+            {policy.name} · revision {policy.currentRevisionId?.slice(0, 12) ?? 'none'} · TTL {policy.ttlSec}s
+          </p>
+        </div>
+        <div className="hero-chips">
+          <span className={connected ? 'chip accent' : 'chip'}>
+            <span className={connected ? 'dot' : 'dot dot-danger'} />
+            {connected ? 'Telemetry live' : 'No stream'}
+          </span>
+          <span className="chip" style={{ color: statusColor, borderColor: statusColor }}>
+            {STATUS_LABELS[policy.status] ?? policy.status}
+          </span>
+        </div>
+      </header>
+
+      <div className="cockpit-top">
+        <section className="panel cockpit-gauge" style={{ '--gauge': statusColor } as CSSProperties}>
+          <div className="panel-head">
+            <h2 className="panel-title">TTL window</h2>
+            <span className="panel-kicker">Signed manifest</span>
+          </div>
+          <div className="gauge-body">
+            <div className="gauge-wrap">
+              <svg viewBox="0 0 140 140" className="gauge-svg" aria-hidden="true">
+                <circle cx="70" cy="70" r="54" className="gauge-track" />
+                <motion.circle
+                  cx="70"
+                  cy="70"
+                  r="54"
+                  className="gauge-value"
+                  strokeDasharray={circumference}
+                  initial={false}
+                  animate={{ strokeDashoffset: gaugeOffset }}
+                  transition={{ duration: reduce ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }}
+                />
+                <circle cx="70" cy="70" r="44" className="gauge-inner" />
+              </svg>
+              <div className="gauge-readout">
+                <strong>{deployed ? formatDuration(remaining) : '—'}</strong>
+                <span>{deployed ? 'remaining' : 'not deployed'}</span>
+              </div>
+            </div>
+            <div className="gauge-meta">
+              <div>
+                <span>Status</span>
+                <strong style={{ color: statusColor }}>{STATUS_LABELS[policy.status] ?? policy.status}</strong>
+              </div>
+              <div>
+                <span>Window</span>
+                <strong>{Math.round(ttlTotal / 60000)} min</strong>
+              </div>
+              <div>
+                <span>Revision</span>
+                <strong className="mono">{policy.currentRevisionId?.slice(0, 8) ?? 'none'}</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="panel cockpit-metrics">
+          <div className="panel-head">
+            <h2 className="panel-title">Live metrics</h2>
+            <span className="panel-kicker">1 Hz telemetry</span>
+          </div>
+          <div className="panel-body">
+            <div className="metric-grid">
+              <MetricTile label="Blocked" value={latest?.blockedCount ?? 0} unit="/s" />
+              <MetricTile label="NXDOMAIN" value={latest?.nxdomainCount ?? 0} unit="/s" />
+              <MetricTile label="HTTP errors" value={latest?.httpErrors ?? 0} unit="" />
+              <MetricTile label="Latency P50" value={latest?.latencyP50 ?? 0} unit="ms" />
+              <MetricTile label="Latency P95" value={latest?.latencyP95 ?? 0} unit="ms" />
+              <MetricTile label="False positives" value={latest?.falsePositiveEstimate ?? 0} unit="" />
+            </div>
+            <div className="chart-grid">
+              <Sparkline
+                data={metrics.map(point => point.blockedCount)}
+                label="Blocked per second"
+                unit="/s"
+                color="var(--danger)"
+              />
+              <Sparkline
+                data={metrics.map(point => point.nxdomainCount)}
+                label="NXDOMAIN per second"
+                unit="/s"
+                color="var(--accent)"
+              />
+            </div>
+          </div>
+        </section>
+
+        <section className="panel cockpit-actions">
+          <div className="panel-head">
+            <h2 className="panel-title">Actions</h2>
+            <span className="panel-kicker">Approver gated</span>
+          </div>
+          <div className="panel-body actions-body">
+            {error && <p className="action-error">{error}</p>}
+
+            {policy.status === 'draft' && (
+              <p className="action-note">
+                Finalize this policy from the Policies page before any deployment.
+              </p>
+            )}
+
+            {policy.status === 'plan_fige' && (
+              <button
+                className="action-button primary"
+                disabled={acting !== null}
+                onClick={() => runAction('canary')}
+              >
+                {acting === 'canary' ? 'Deploying...' : 'Deploy canary'}
+              </button>
+            )}
+
+            {policy.status === 'canary' && (
+              <button
+                className="action-button primary"
+                disabled={acting !== null}
+                onClick={() => runAction('promote')}
+              >
+                {acting === 'promote' ? 'Promoting...' : 'Promote to global'}
+              </button>
+            )}
+
+            <button
+              className="action-button danger"
+              disabled
+              title="WebAuthn verification is not implemented in this build"
+            >
+              Rollback (WebAuthn)
+            </button>
+
+            <div className="action-guards">
+              <p>Rollback requires:</p>
+              <ul>
+                <li>WebAuthn hardware assertion</li>
+                <li>Keyword ROLLBACK</li>
+                <li>Approver or admin role</li>
+              </ul>
+              <span className="guard-note">Disabled until WebAuthn is wired.</span>
+            </div>
+
+            <Link to={`/policies/${policy.id}`} className="action-link">Open policy →</Link>
+          </div>
+        </section>
+      </div>
+
+      <div className="cockpit-bottom">
+        <section className="panel cockpit-feed">
+          <div className="panel-head">
+            <h2 className="panel-title">Event feed</h2>
+            <span className={connected ? 'panel-kicker live' : 'panel-kicker'}>
+              {connected ? 'Streaming' : 'Idle'}
+            </span>
+          </div>
+          <div className="panel-body feed-body">
+            {events.length === 0 ? (
+              <div className="feed-empty">
+                <span className="dot" />
+                <p>Waiting for edge telemetry and cockpit events.</p>
+              </div>
+            ) : (
+              <ul className="feed-list">
+                {events.map(event => (
+                  <li key={event.id} className={`feed-item tone-${event.tone}`}>
+                    <span className="feed-time mono">{formatTime(event.at)}</span>
+                    <span className="feed-dot" />
+                    <div className="feed-copy">
+                      <p>{event.title}</p>
+                      <span>{event.detail}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+
+        <div className="cockpit-side">
+          <section className="panel">
+            <div className="panel-head">
+              <h2 className="panel-title">Readiness</h2>
+              <span className="panel-kicker">Pre-deploy checks</span>
+            </div>
+            <div className="panel-body checks-body">
+              {checks.map(check => (
+                <div key={check.label} className={`check-row state-${check.state}`}>
+                  <span className="check-mark" aria-hidden="true">
+                    {check.state === 'ok' ? '✓' : check.state === 'warn' ? '!' : '·'}
+                  </span>
+                  <div>
+                    <p>{check.label}</p>
+                    <span>{check.detail}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="panel">
+            <div className="panel-head">
+              <h2 className="panel-title">Pipeline</h2>
+              <span className="panel-kicker">Revision state</span>
+            </div>
+            <div className="panel-body">
+              <div className="cockpit-pipeline">
+                {STAGES.map((stage, index) => {
+                  const state = index < stageIndex ? 'done' : index === stageIndex ? 'current' : 'next'
+                  return (
+                    <div key={stage.key} className={`cockpit-stage state-${state}`}>
+                      <span className="stage-node" />
+                      <span className="stage-label">{stage.label}</span>
+                    </div>
+                  )
+                })}
+              </div>
+              {policy.status === 'rolled_back' && (
+                <p className="action-note mt-3">Revision rolled back. Create a new revision to redeploy.</p>
+              )}
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function MetricTile({ label, value, unit }: { label: string; value: number; unit: string }) {
+  return (
+    <div className="metric-tile">
+      <span>{label}</span>
+      <strong>
+        {value}
+        {unit && <em>{unit}</em>}
+      </strong>
+    </div>
+  )
 }

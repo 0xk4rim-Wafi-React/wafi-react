@@ -50,10 +50,11 @@ export function PolicyDetail() {
 
   return (
     <div className="policy-detail">
-      <header className="flex items-center justify-between mb-6">
+      <header className="page-hero">
         <div>
           <Link to="/policies" className="text-secondary hover:text-primary text-sm mb-2 inline-block">← Back to Policies</Link>
-          <h1 className="text-2xl font-bold">{policy.name}</h1>
+          <p className="eyebrow">Policy</p>
+          <h1 className="page-title" style={{ viewTransitionName: `policy-${policy.id}` }}>{policy.name}</h1>
           <div className="flex items-center gap-4 mt-2 text-sm text-secondary">
             <StatusBadge status={policy.status} />
             <span>TTL: {policy.ttlSec}s</span>
