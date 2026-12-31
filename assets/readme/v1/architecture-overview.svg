@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750">
+<style>
+:root{--blue-0:#0B1D3A;--blue-1:#143C6E;--blue-2:#1E5F9E;--blue-3:#2A8FD6;--blue-4:#3BB5E6;
+--green-0:#052E16;--green-1:#0A4D1E;--green-2:#0F6B26;--green-3:#14A832;--green-4:#22D44A;
+--purple:#7656C9;--yellow:#E6B94F;--red:#D94B55;--ink:#DCEBFA;--muted:#91A9C2;--panel:#102B4A;--panel2:#173A5D}
+*{box-sizing:border-box}text{font-family:Inter,'Space Grotesk',Arial,sans-serif}
+</style>
+<defs>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="0"><stop stop-color="var(--blue-0)"/><stop offset="1" stop-color="var(--blue-4)"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="1" y2="0"><stop stop-color="var(--green-0)"/><stop offset="1" stop-color="var(--green-4)"/></linearGradient>
+ <linearGradient id="purplemix" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--blue-2)"/><stop offset=".5" stop-color="var(--purple)"/><stop offset="1" stop-color="var(--green-3)"/></linearGradient>
+ <marker id="arrB" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="var(--blue-4)" stroke-width="1.5"/></marker>
+ <marker id="arrG" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="var(--green-4)" stroke-width="1.5"/></marker>
+</defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<text x="48" y="62" fill="var(--ink)" font-size="30" font-weight="700">Architecture overview</text>
+<text x="48" y="92" fill="var(--muted)" font-size="15">C4 · Level 2 containers · trust boundaries and traffic paths</text>
+</g>
+<g><rect x="50" y="280" width="170" height="100" rx="12" fill="var(--panel)" fill-opacity=".92" stroke="var(--green-4)" stroke-width="1.5"/>
+<circle cx="75" cy="305" r="11" fill="var(--green-4)" fill-opacity=".2" stroke="var(--green-4)" stroke-width="1.5"/>
+<text x="75" y="310" text-anchor="middle" fill="var(--green-4)" font-size="12" font-weight="700">CI</text>
+<text x="96" y="311" fill="var(--ink)" font-size="16" font-weight="700">GitHub Actions</text>
+<text x="66" y="338" fill="var(--muted)" font-size="12">CI / release</text></g><g><rect x="285" y="280" width="185" height="100" rx="12" fill="var(--panel)" fill-opacity=".92" stroke="var(--blue-4)" stroke-width="1.5"/>
+<circle cx="310" cy="305" r="11" fill="var(--blue-4)" fill-opacity=".2" stroke="var(--blue-4)" stroke-width="1.5"/>
+<text x="310" y="310" text-anchor="middle" fill="var(--blue-4)" font-size="12" font-weight="700">GW</text>
+<text x="331" y="311" fill="var(--ink)" font-size="16" font-weight="700">API Gateway</text>
+<text x="301" y="338" fill="var(--muted)" font-size="12">TLS · routing</text></g><g><rect x="540" y="160" width="185" height="100" rx="12" fill="var(--panel)" fill-opacity=".92" stroke="var(--blue-4)" stroke-width="1.5"/>
+<circle cx="565" cy="185" r="11" fill="var(--blue-4)" fill-opacity=".2" stroke="var(--blue-4)" stroke-width="1.5"/>
+<text x="565" y="190" text-anchor="middle" fill="var(--blue-4)" font-size="12" font-weight="700">ID</text>
+<text x="586" y="191" fill="var(--ink)" font-size="16" font-weight="700">Auth Service</text>
+<text x="556" y="218" fill="var(--muted)" font-size="12">Identity · tokens</text></g><g><rect x="540" y="390" width="185" height="100" rx="12" fill="var(--panel)" fill-opacity=".92" stroke="var(--blue-4)" stroke-width="1.5"/>
+<circle cx="565" cy="415" r="11" fill="var(--blue-4)" fill-opacity=".2" stroke="var(--blue-4)" stroke-width="1.5"/>
+<text x="565" y="420" text-anchor="middle" fill="var(--blue-4)" font-size="12" font-weight="700">WK</text>
+<text x="586" y="421" fill="var(--ink)" font-size="16" font-weight="700">Worker Pool</text>
+<text x="556" y="448" fill="var(--muted)" font-size="12">Async jobs</text></g><g><rect x="810" y="160" width="160" height="100" rx="12" fill="var(--panel)" fill-opacity=".92" stroke="var(--blue-4)" stroke-width="1.5"/>
+<circle cx="835" cy="185" r="11" fill="var(--blue-4)" fill-opacity=".2" stroke="var(--blue-4)" stroke-width="1.5"/>
+<text x="835" y="190" text-anchor="middle" fill="var(--blue-4)" font-size="12" font-weight="700">DB</text>
+<text x="856" y="191" fill="var(--ink)" font-size="16" font-weight="700">PostgreSQL</text>
+<text x="826" y="218" fill="var(--muted)" font-size="12">Persistent data</text></g><g><rect x="810" y="390" width="160" height="100" rx="12" fill="var(--panel)" fill-opacity=".92" stroke="var(--blue-4)" stroke-width="1.5"/>
+<circle cx="835" cy="415" r="11" fill="var(--blue-4)" fill-opacity=".2" stroke="var(--blue-4)" stroke-width="1.5"/>
+<text x="835" y="420" text-anchor="middle" fill="var(--blue-4)" font-size="12" font-weight="700">R</text>
+<text x="856" y="421" fill="var(--ink)" font-size="16" font-weight="700">Redis</text>
+<text x="826" y="448" fill="var(--muted)" font-size="12">Cache / queue</text></g><g><rect x="1030" y="280" width="140" height="100" rx="12" fill="var(--panel)" fill-opacity=".92" stroke="var(--blue-4)" stroke-width="1.5"/>
+<circle cx="1055" cy="305" r="11" fill="var(--blue-4)" fill-opacity=".2" stroke="var(--blue-4)" stroke-width="1.5"/>
+<text x="1055" y="310" text-anchor="middle" fill="var(--blue-4)" font-size="12" font-weight="700">K</text>
+<text x="1076" y="311" fill="var(--ink)" font-size="16" font-weight="700">Kafka</text>
+<text x="1046" y="338" fill="var(--muted)" font-size="12">Events</text></g><path d="M220 330H285M470 330H515V210H540M515 330V440H540M725 210H810M725 440H810M970 210H1000V330H1030M970 440H1000V330" stroke="var(--blue-4)" stroke-width="2" marker-end="url(#arrB)"/><path d="M80 160H1110" stroke="var(--green-4)" stroke-width="2" stroke-dasharray="7 7"/><text x="80" y="145" fill="var(--green-4)" font-size="13">Adversary / attack paths</text><text x="80" y="420" fill="var(--blue-4)" font-size="13">Legitimate traffic →</text><text x="80" y="470" fill="var(--purple)" font-size="13">Purple-team validation path</text></svg>

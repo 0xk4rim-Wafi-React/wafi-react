@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750">
+<style>
+:root{--blue-0:#0B1D3A;--blue-1:#143C6E;--blue-2:#1E5F9E;--blue-3:#2A8FD6;--blue-4:#3BB5E6;
+--green-0:#052E16;--green-1:#0A4D1E;--green-2:#0F6B26;--green-3:#14A832;--green-4:#22D44A;
+--purple:#7656C9;--yellow:#E6B94F;--red:#D94B55;--ink:#DCEBFA;--muted:#91A9C2;--panel:#102B4A;--panel2:#173A5D}
+*{box-sizing:border-box}text{font-family:Inter,'Space Grotesk',Arial,sans-serif}
+</style>
+<defs>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="0"><stop stop-color="var(--blue-0)"/><stop offset="1" stop-color="var(--blue-4)"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="1" y2="0"><stop stop-color="var(--green-0)"/><stop offset="1" stop-color="var(--green-4)"/></linearGradient>
+ <linearGradient id="purplemix" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--blue-2)"/><stop offset=".5" stop-color="var(--purple)"/><stop offset="1" stop-color="var(--green-3)"/></linearGradient>
+ <marker id="arrB" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="var(--blue-4)" stroke-width="1.5"/></marker>
+ <marker id="arrG" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="var(--green-4)" stroke-width="1.5"/></marker>
+</defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<text x="48" y="62" fill="var(--ink)" font-size="30" font-weight="700">Secure CI/CD pipeline</text>
+<text x="48" y="92" fill="var(--muted)" font-size="15">Security gates · fail closed before production</text>
+</g>
+<g><rect x="30" y="300" width="112" height="100" rx="12" fill="var(--panel)" fill-opacity=".92" stroke="var(--blue-4)" stroke-width="1.5"/>
+<circle cx="55" cy="325" r="11" fill="var(--blue-4)" fill-opacity=".2" stroke="var(--blue-4)" stroke-width="1.5"/>
+<text x="55" y="330" text-anchor="middle" fill="var(--blue-4)" font-size="12" font-weight="700">1</text>
+<text x="76" y="331" fill="var(--ink)" font-size="16" font-weight="700">Code</text>
+<text x="46" y="358" fill="var(--muted)" font-size="12">pass / fail</text></g><path d="M142 350h16" stroke="var(--blue-4)" stroke-width="2" marker-end="url(#arrB)"/><g><rect x="158" y="300" width="112" height="100" rx="12" fill="var(--panel)" fill-opacity=".92" stroke="var(--blue-4)" stroke-width="1.5"/>
+<circle cx="183" cy="325" r="11" fill="var(--blue-4)" fill-opacity=".2" stroke="var(--blue-4)" stroke-width="1.5"/>
+<text x="183" y="330" text-anchor="middle" fill="var(--blue-4)" font-size="12" font-weight="700">2</text>
+<text x="204" y="331" fill="var(--ink)" font-size="16" font-weight="700">Build</text>
+<text x="174" y="358" fill="var(--muted)" font-size="12">pass / fail</text></g><path d="M270 350h16" stroke="var(--blue-4)" stroke-width="2" marker-end="url(#arrB)"/><g><rect x="286" y="300" width="112" height="100" rx="12" fill="var(--panel)" fill-opacity=".92" stroke="var(--green-4)" stroke-width="1.5"/>
+<circle cx="311" cy="325" r="11" fill="var(--green-4)" fill-opacity=".2" stroke="var(--green-4)" stroke-width="1.5"/>
+<text x="311" y="330" text-anchor="middle" fill="var(--green-4)" font-size="12" font-weight="700">3</text>
+<text x="332" y="331" fill="var(--ink)" font-size="16" font-weight="700">SAST</text>
+<text x="302" y="358" fill="var(--muted)" font-size="12">pass / fail</text></g><path d="M398 350h16" stroke="var(--blue-4)" stroke-width="2" marker-end="url(#arrB)"/><g><rect x="414" y="300" width="112" height="100" rx="12" fill="var(--panel)" fill-opacity=".92" stroke="var(--green-4)" stroke-width="1.5"/>
+<circle cx="439" cy="325" r="11" fill="var(--green-4)" fill-opacity=".2" stroke="var(--green-4)" stroke-width="1.5"/>
+<text x="439" y="330" text-anchor="middle" fill="var(--green-4)" font-size="12" font-weight="700">4</text>
+<text x="460" y="331" fill="var(--ink)" font-size="16" font-weight="700">Container Scan</text>
+<text x="430" y="358" fill="var(--muted)" font-size="12">pass / fail</text></g><path d="M526 350h16" stroke="var(--blue-4)" stroke-width="2" marker-end="url(#arrB)"/><g><rect x="542" y="300" width="112" height="100" rx="12" fill="var(--panel)" fill-opacity=".92" stroke="var(--green-4)" stroke-width="1.5"/>
+<circle cx="567" cy="325" r="11" fill="var(--green-4)" fill-opacity=".2" stroke="var(--green-4)" stroke-width="1.5"/>
+<text x="567" y="330" text-anchor="middle" fill="var(--green-4)" font-size="12" font-weight="700">5</text>
+<text x="588" y="331" fill="var(--ink)" font-size="16" font-weight="700">DAST</text>
+<text x="558" y="358" fill="var(--muted)" font-size="12">pass / fail</text></g><path d="M654 350h16" stroke="var(--blue-4)" stroke-width="2" marker-end="url(#arrB)"/><g><rect x="670" y="300" width="112" height="100" rx="12" fill="var(--panel)" fill-opacity=".92" stroke="var(--blue-4)" stroke-width="1.5"/>
+<circle cx="695" cy="325" r="11" fill="var(--blue-4)" fill-opacity=".2" stroke="var(--blue-4)" stroke-width="1.5"/>
+<text x="695" y="330" text-anchor="middle" fill="var(--blue-4)" font-size="12" font-weight="700">6</text>
+<text x="716" y="331" fill="var(--ink)" font-size="16" font-weight="700">Deploy Staging</text>
+<text x="686" y="358" fill="var(--muted)" font-size="12">pass / fail</text></g><path d="M782 350h16" stroke="var(--blue-4)" stroke-width="2" marker-end="url(#arrB)"/><g><rect x="798" y="300" width="112" height="100" rx="12" fill="var(--panel)" fill-opacity=".92" stroke="var(--blue-4)" stroke-width="1.5"/>
+<circle cx="823" cy="325" r="11" fill="var(--blue-4)" fill-opacity=".2" stroke="var(--blue-4)" stroke-width="1.5"/>
+<text x="823" y="330" text-anchor="middle" fill="var(--blue-4)" font-size="12" font-weight="700">7</text>
+<text x="844" y="331" fill="var(--ink)" font-size="16" font-weight="700">E2E</text>
+<text x="814" y="358" fill="var(--muted)" font-size="12">pass / fail</text></g><path d="M910 350h16" stroke="var(--blue-4)" stroke-width="2" marker-end="url(#arrB)"/><g><rect x="926" y="300" width="112" height="100" rx="12" fill="var(--panel)" fill-opacity=".92" stroke="var(--blue-4)" stroke-width="1.5"/>
+<circle cx="951" cy="325" r="11" fill="var(--blue-4)" fill-opacity=".2" stroke="var(--blue-4)" stroke-width="1.5"/>
+<text x="951" y="330" text-anchor="middle" fill="var(--blue-4)" font-size="12" font-weight="700">8</text>
+<text x="972" y="331" fill="var(--ink)" font-size="16" font-weight="700">Canary</text>
+<text x="942" y="358" fill="var(--muted)" font-size="12">pass / fail</text></g><path d="M1038 350h16" stroke="var(--blue-4)" stroke-width="2" marker-end="url(#arrB)"/><g><rect x="1054" y="300" width="112" height="100" rx="12" fill="var(--panel)" fill-opacity=".92" stroke="var(--blue-4)" stroke-width="1.5"/>
+<circle cx="1079" cy="325" r="11" fill="var(--blue-4)" fill-opacity=".2" stroke="var(--blue-4)" stroke-width="1.5"/>
+<text x="1079" y="330" text-anchor="middle" fill="var(--blue-4)" font-size="12" font-weight="700">9</text>
+<text x="1100" y="331" fill="var(--ink)" font-size="16" font-weight="700">Prod</text>
+<text x="1070" y="358" fill="var(--muted)" font-size="12">pass / fail</text></g></svg>

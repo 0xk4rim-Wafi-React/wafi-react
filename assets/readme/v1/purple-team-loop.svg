@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900">
+<style>
+:root{--blue-0:#0B1D3A;--blue-1:#143C6E;--blue-2:#1E5F9E;--blue-3:#2A8FD6;--blue-4:#3BB5E6;
+--green-0:#052E16;--green-1:#0A4D1E;--green-2:#0F6B26;--green-3:#14A832;--green-4:#22D44A;
+--purple:#7656C9;--yellow:#E6B94F;--red:#D94B55;--ink:#DCEBFA;--muted:#91A9C2;--panel:#102B4A;--panel2:#173A5D}
+*{box-sizing:border-box}text{font-family:Inter,'Space Grotesk',Arial,sans-serif}
+</style>
+<defs>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="0"><stop stop-color="var(--blue-0)"/><stop offset="1" stop-color="var(--blue-4)"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="1" y2="0"><stop stop-color="var(--green-0)"/><stop offset="1" stop-color="var(--green-4)"/></linearGradient>
+ <linearGradient id="purplemix" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--blue-2)"/><stop offset=".5" stop-color="var(--purple)"/><stop offset="1" stop-color="var(--green-3)"/></linearGradient>
+ <marker id="arrB" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="var(--blue-4)" stroke-width="1.5"/></marker>
+ <marker id="arrG" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="var(--green-4)" stroke-width="1.5"/></marker>
+</defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<text x="48" y="62" fill="var(--ink)" font-size="30" font-weight="700">Purple team loop</text>
+<text x="48" y="92" fill="var(--muted)" font-size="15">Shared intelligence · emulate, validate and harden</text>
+</g>
+<circle cx="450" cy="450" r="290" stroke="url(#purplemix)" stroke-width="42" fill="none"/><circle cx="450" cy="450" r="210" stroke="var(--blue-3)" stroke-width="28" fill="none"/><circle cx="450" cy="450" r="130" stroke="var(--green-3)" stroke-width="24" fill="none"/><text x="450" y="440" text-anchor="middle" fill="var(--ink)" font-size="26" font-weight="700">Shared Intel</text><text x="450" y="475" text-anchor="middle" fill="var(--muted)" font-size="15">Knowledge base</text><text x="450" y="135" text-anchor="middle" fill="var(--green-4)" font-size="20" font-weight="700">RED TTPs</text><text x="450" y="230" text-anchor="middle" fill="var(--blue-4)" font-size="18" font-weight="700">BLUE DETECTIONS</text><text x="450" y="795" text-anchor="middle" fill="var(--ink)" font-size="18" font-weight="700">PURPLE · EMULATION / VALIDATION / HARDENING</text></svg>
