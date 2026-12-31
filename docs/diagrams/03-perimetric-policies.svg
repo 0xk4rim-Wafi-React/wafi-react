@@ -1,1 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" role="img" aria-label="Perimetric policy compilation"><title>Perimetric policy compilation</title><desc>One policy source compiles to four artifacts.</desc><defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#666" stroke-width="2"/></marker></defs><g fill="none" stroke="#666" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="25" y="190" width="260" height="120" rx="10"/><rect x="660" y="25" width="300" height="80" rx="10"/><rect x="660" y="140" width="300" height="80" rx="10"/><rect x="660" y="255" width="300" height="80" rx="10"/><rect x="660" y="370" width="300" height="80" rx="10"/><path d="M285 250H420V65H660M420 180H660M420 295H660M420 410H660" marker-end="url(#a)"/><circle cx="420" cy="250" r="6"/></g><g fill="#666" font-family="Inter,Arial,sans-serif"><text x="155" y="240" font-size="18" font-weight="700" text-anchor="middle">Single policy source</text><text x="155" y="270" font-size="15" text-anchor="middle">allowlist · scopes · rules</text><text x="810" y="58" font-size="18" font-weight="700" text-anchor="middle">RPZ zone</text><text x="810" y="83" font-size="14" text-anchor="middle">BIND · Unbound · Knot</text><text x="810" y="173" font-size="18" font-weight="700" text-anchor="middle">nftables ruleset</text><text x="810" y="198" font-size="14" text-anchor="middle">Linux kernel enforcement</text><text x="810" y="288" font-size="18" font-weight="700" text-anchor="middle">Cloudflare Worker</text><text x="810" y="313" font-size="14" text-anchor="middle">JavaScript · wrangler.toml</text><text x="810" y="403" font-size="18" font-weight="700" text-anchor="middle">NGINX config</text><text x="810" y="428" font-size="14" text-anchor="middle">map blocks · stream</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 380" role="img" aria-label="Perimetric policies compilation">
+<title>Perimetric policies compilation</title>
+<desc>Single policy compiles to 4 perimetric artifacts.</desc>
+<defs>
+<linearGradient id="grad" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+<stop offset="0%" stop-color="#3b82f6"/>
+<stop offset="50%" stop-color="#60a5fa"/>
+<stop offset="100%" stop-color="#93c5fd"/>
+</linearGradient>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+<path d="M1 1L9 5L1 9" fill="none" stroke="url(#grad)" stroke-width="2"/>
+</marker>
+</defs>
+<g fill="none" stroke="url(#grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="50" y="130" width="280" height="120" rx="10"/>
+<path d="M330 190H420" marker-end="url(#a)"/>
+<rect x="450" y="30" width="220" height="100" rx="10"/>
+<rect x="450" y="150" width="220" height="100" rx="10"/>
+<rect x="700" y="30" width="220" height="100" rx="10"/>
+<rect x="700" y="150" width="220" height="100" rx="10"/>
+<path d="M330 190V80H450M330 190V200H450M330 190V230H700M330 190V260H700" marker-end="url(#a)"/>
+</g>
+<g fill="url(#grad)" font-family="Inter,Arial,sans-serif">
+<text x="190" y="165" font-size="18" font-weight="700" text-anchor="middle">POLICY</text>
+<text x="190" y="195" font-size="14" text-anchor="middle">scopes + rules + allowlist</text>
+<text x="560" y="70" font-size="16" font-weight="700" text-anchor="middle">site-web-prod</text>
+<text x="560" y="95" font-size="13" text-anchor="middle">DNS · RPZ + DoH/DoT</text>
+<text x="560" y="190" font-size="16" font-weight="700" text-anchor="middle">api-gateway</text>
+<text x="560" y="215" font-size="13" text-anchor="middle">IP · CIDR drop + GeoIP</text>
+<text x="810" y="70" font-size="16" font-weight="700" text-anchor="middle">lab-dmz</text>
+<text x="810" y="95" font-size="13" text-anchor="middle">Edge · challenge + obs</text>
+<text x="810" y="190" font-size="16" font-weight="700" text-anchor="middle">workstations-vrf</text>
+<text x="810" y="215" font-size="13" text-anchor="middle">VRF · lockdown + egress</text>
+</g>
+</svg>
