@@ -47,6 +47,16 @@
 
 ---
 
+## 🖼️ Visual Overview
+
+|  |  |
+|---|---|
+| ![Hero](assets/readme/v1/hero-banner.svg) | **WAFI Platform** — Red/Blue/Purple Team unified security operations |
+| ![Architecture](assets/readme/v1/architecture-overview.svg) | **System Architecture** — C4 Level 2 view (API, Workers, DB, Queue, Cache, Proxy, externals) |
+| ![Threat Model](assets/readme/v1/threat-model.svg) | **Threat Model** — STRIDE × MITRE matrix with controls & residual risk |
+
+---
+
 ## 🎯 Vue d'ensemble
 
 |  |  |
@@ -63,7 +73,11 @@
 
 ## 🏗️ Architecture - Iron Dome (4 Layers)
 
-![Iron Dome Architecture](docs/diagrams/01-high-level-architecture.svg)
+|  |  |
+|---|---|
+| ![Iron Dome Architecture](docs/diagrams/01-high-level-architecture.svg) | ![WAFI Architecture Overview](assets/readme/v1/architecture-overview.svg) |
+
+*Left: Iron Dome 4-layer defense. Right: WAFI platform C4 architecture.*
 
 | Layer | Responsibility | Technology | Key Feature |
 |-------|----------------|------------|-------------|
@@ -82,7 +96,11 @@
 
 ## ⚙️ Workflow Opérationnel - Zero-Downtime Pipeline
 
-![Deployment Pipeline](docs/diagrams/02-deployment-pipeline.svg)
+|  |  |
+|---|---|
+| ![Deployment Pipeline](docs/diagrams/02-deployment-pipeline.svg) | ![CI/CD Pipeline](assets/readme/v1/ci-cd-pipeline.svg) |
+
+*Left: Operational deployment pipeline. Right: Secure CI/CD pipeline with security gates.*
 
 ```mermaid
 stateDiagram-v2
@@ -110,7 +128,11 @@ stateDiagram-v2
 
 ## 🌐 Concept : Par Périmètre (Predefined Perimeters)
 
-![Perimetric Policies](docs/diagrams/03-perimetric-policies.svg)
+|  |  |
+|---|---|
+| ![Perimetric Policies](docs/diagrams/03-perimetric-policies.svg) | ![Compliance Framework](assets/readme/v1/compliance-framework.svg) |
+
+*Left: Perimetric policy compilation. Right: Compliance frameworks mapping (ISO 27001, SOC 2, NIS2, GDPR, PCI-DSS, FedRAMP).*
 
 Une **policy unique** se compile en **artefacts par périmètre** - chaque périmètre a ses règles, son scope, son déploiement :
 
@@ -135,7 +157,11 @@ Une **policy unique** se compile en **artefacts par périmètre** - chaque péri
 
 ## 🔄 Compilation Multi-Cibles - Fanout & Sync
 
-![Fanout Sync](docs/diagrams/04-fanout-sync.svg)
+|  |  |
+|---|---|
+| ![Fanout Sync](docs/diagrams/04-fanout-sync.svg) | ![Secrets Management](assets/readme/v1/secrets-management.svg) |
+
+*Left: Multi-target compilation fanout. Right: Secrets management (Vault, rotation, audit, break-glass).*
 
 Une **source unique** (Policy + Allowlist + Scopes + Rules) → **4 artefacts signés** :
 
@@ -176,6 +202,24 @@ cd packages/edge && TENANT_ID=xxx API_KEY=xxx pnpm dev
 ```
 
 **Prérequis** : Node ≥ 20, pnpm ≥ 9, PostgreSQL 15+
+
+---
+
+## 🛡️ Red / Blue / Purple Team Visuals
+
+| Asset | Description |
+|-------|-------------|
+| ![Red Team Flow](assets/readme/v1/red-team-flow.svg) | **Kill Chain** — Recon → Weaponization → Delivery → Exploitation → Installation → C2 → Actions |
+| ![Blue Team Detection](assets/readme/v1/blue-team-detection.svg) | **Detection & Response** — Collect → Enrich → Detect → Triage → Investigate → Respond → Recover |
+| ![Purple Team Loop](assets/readme/v1/purple-team-loop.svg) | **Purple Loop** — Shared Intel ↔ Red TTPs ↔ Blue Detections ↔ Emulation/Validation/Hardening |
+| ![MITRE Mapping](assets/readme/v1/mitre-mapping.svg) | **MITRE ATT&CK** — Enterprise matrix coverage (✅ covered, ⚠️ partial, ❌ gap) |
+| ![Observability Stack](assets/readme/v1/observability-stack.svg) | **Observability** — Metrics/Logs/Traces/Profiles → Grafana → Alerting → On-call |
+| ![Incident Response](assets/readme/v1/incident-response.svg) | **IR Runbook** — Prep → Detect → Contain → Eradicate → Recover → Lessons |
+| ![Developer Workflow](assets/readme/v1/developer-workflow.svg) | **Secure SDLC** — Plan → Code → Review → Test → Secure → Deploy → Monitor → Learn |
+| ![Metrics Dashboard](assets/readme/v1/metrics-dashboard.svg) | **KPIs** — MTTR, MTTD, Coverage, Risk Score |
+| ![Contributors Graph](assets/readme/v1/contributors-graph.svg) | **Community** — Force-directed contributor graph by role |
+| ![Roadmap Timeline](assets/readme/v1/roadmap-timeline.svg) | **Roadmap** — Now / Next / Later with versioned milestones |
+| ![FAQ](assets/readme/v1/faq-illustration.svg) | **Support** — Developer-friendly FAQ illustration |
 
 ---
 
@@ -238,6 +282,8 @@ See [SECURITY.md](SECURITY.md) for responsible disclosure policy.
 ---
 
 ## 📄 License
+
+![License](assets/readme/v1/license-badge.svg)
 
 Proprietary - see [LICENSE](LICENSE).
 
