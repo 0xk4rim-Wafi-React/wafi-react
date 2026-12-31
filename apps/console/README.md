@@ -49,4 +49,4 @@ pnpm test
 
 ## Build Output
 
-`dist/` — static assets ready for any static hosting (nginx, Cloudflare Pages, Vercel, etc.)
+`dist/` - static assets ready for any static hosting (nginx, Cloudflare Pages, Vercel, etc.)

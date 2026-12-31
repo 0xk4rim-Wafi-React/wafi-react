@@ -111,7 +111,7 @@ export function Policies() {
                   </td>
                   <td className="p-4 text-sm font-mono">{policy.ttlSec}s</td>
                   <td className="p-4 text-sm font-mono text-muted">
-                    {policy.currentRevisionId ? policy.currentRevisionId.slice(0, 12) + '...' : '—'}
+                    {policy.currentRevisionId ? policy.currentRevisionId.slice(0, 12) + '...' : '-'}
                   </td>
                   <td className="p-4 text-sm">{policy.scopes?.length || 0}</td>
                   <td className="p-4 text-sm">{policy.rules?.length || 0}</td>
