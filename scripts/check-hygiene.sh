@@ -14,8 +14,8 @@ if git grep -n "$em_dash"; then
   status=1
 fi
 
-if git log -1 --format=%B | grep -q "$em_dash"; then
-  echo "Em dash found in the latest commit message."
+if git log --format=%B | grep -q "$em_dash"; then
+  echo "Em dash found in commit history."
   status=1
 fi
 
