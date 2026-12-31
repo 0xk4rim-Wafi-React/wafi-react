@@ -53,6 +53,7 @@ export const users = pgTable('users', {
   email: varchar('email', { length: 255 }).notNull(),
   name: varchar('name', { length: 100 }).notNull(),
   role: userRoleEnum('role').notNull().default('viewer'),
+  passwordHash: text('password_hash'),
   webauthnCredentials: jsonb('webauthn_credentials').$type<Array<{
     id: string
     publicKey: string

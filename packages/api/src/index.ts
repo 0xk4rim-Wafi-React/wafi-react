@@ -3,9 +3,11 @@
 
 import 'dotenv/config'
 import Fastify from 'fastify'
+import rateLimit from '@fastify/rate-limit'
 import { config } from './config.js'
 import { registerRoutes } from './routes.js'
 import { registerAuth } from './auth.js'
+import { registerLoginRoutes } from './login.js'
 import { registerSSE } from './sse.js'
 import { db, closeDb } from './db.js'
 import { initSigningKeys } from './signatures.js'
@@ -20,15 +22,19 @@ const app = Fastify({
 async function start() {
   try {
     // Register plugins
+    await app.register(rateLimit, { global: false })
     await registerAuth(app)
     await registerSSE(app)
     await registerRoutes(app)
+    await registerLoginRoutes(app)
 
     // Initialize signing keys
     await initSigningKeys()
 
     // Health check
     app.get('/healthz', async () => ({ status: 'ok', timestamp: new Date().toISOString() }))
+    // Same payload under the API prefix used by the console client.
+    app.get('/api/v1/healthz', async () => ({ status: 'ok', timestamp: new Date().toISOString() }))
 
     // Start server
     await app.listen({ port: config.PORT, host: config.HOST })
