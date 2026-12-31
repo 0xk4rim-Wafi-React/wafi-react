@@ -30,7 +30,7 @@ Toutes les branches suivent le pattern :
 - **Pas de push direct** sur `main` (protection de branche activée).
 - La PR doit :
   1. Avoir un titre clair (type + scope : `feat(core): add deterministic hashing`)
-  2. Passer la CI complète (`typecheck`, `build`, `test`) — badges verts requis
+  2. Passer la CI complète (`typecheck`, `build`, `test`) - badges verts requis
   3. Être revue par au moins un approver
   4. Avoir une description avec : *quoi*, *pourquoi*, *comment tester*
 
@@ -80,21 +80,21 @@ pnpm build
 pnpm test
 ```
 
-La CI exécute ces 3 commandes — elles doivent passer en local avant PR.
+La CI exécute ces 3 commandes - elles doivent passer en local avant PR.
 
 ## Structure du Monorepo
 
 ```
 apps/console      # React admin console
-packages/core     # @wafi/core — types, validation, compiler
-packages/sdk      # @wafi/sdk — client SDK
-packages/api      # @wafi/api — Fastify REST API
-packages/cli      # @wafi/cli — wafi-ctl CLI
-packages/edge     # @wafi/edge — Edge agent
+packages/core     # @wafi/core - types, validation, compiler
+packages/sdk      # @wafi/sdk - client SDK
+packages/api      # @wafi/api - Fastify REST API
+packages/cli      # @wafi/cli - wafi-ctl CLI
+packages/edge     # @wafi/edge - Edge agent
 ```
 
 Chaque package a ses propres scripts (`build`, `typecheck`, `test`, `dev`).
 
 ## Licence
 
-Propriétaire — voir [LICENSE](LICENSE). Les contributions sont acceptées sous réserve d'accord de l'éditeur.
+Propriétaire - voir [LICENSE](LICENSE). Les contributions sont acceptées sous réserve d'accord de l'éditeur.
