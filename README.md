@@ -1,8 +1,8 @@
 ![Wafi-React](docs/assets/wafi-react-lockup.svg)
 
-[![typecheck](docs/assets/badge-typecheck.svg)](https://github.com/wafi-react/wafi-react/actions/workflows/ci.yml)
-[![build](docs/assets/badge-build.svg)](https://github.com/wafi-react/wafi-react/actions/workflows/ci.yml)
-[![tests](docs/assets/badge-tests.svg)](https://github.com/wafi-react/wafi-react/actions/workflows/ci.yml)
+[![typecheck](docs/assets/badge-typecheck.svg)](https://github.com/0xk4rim-Wafi-React/wafi-react/actions/workflows/ci.yml)
+[![build](docs/assets/badge-build.svg)](https://github.com/0xk4rim-Wafi-React/wafi-react/actions/workflows/ci.yml)
+[![tests](docs/assets/badge-tests.svg)](https://github.com/0xk4rim-Wafi-React/wafi-react/actions/workflows/ci.yml)
 [![license](docs/assets/badge-license.svg)](LICENSE)
 
 # Wafi-React
@@ -15,7 +15,7 @@
 
 ## Architecture
 
-![Iron Dome Architecture](docs/assets/wafi-react-architecture.svg)
+![Iron Dome Architecture](docs/diagrams/01-high-level-architecture.svg)
 
 Wafi-React implements a **defense-in-depth** DNS firewall across four layers:
 
@@ -36,7 +36,7 @@ Wafi-React implements a **defense-in-depth** DNS firewall across four layers:
 
 ## Workflow Opérationnel
 
-![Workflow Opérationnel](docs/assets/wafi-react-pipeline.svg)
+![Workflow Opérationnel](docs/diagrams/02-deployment-pipeline.svg)
 
 ```
 DRAFT → PLAN_FIGE → CANARY → ACTIVE
@@ -54,11 +54,13 @@ DRAFT → PLAN_FIGE → CANARY → ACTIVE
 | **Promote Global** | Approbateur promeut → actif global | Approver required |
 | **Rollback** | À tout moment : WebAuthn + mot-clé "ROLLBACK" → retour révision N-1 instantané | WebAuthn + keyword |
 
+![Rollback Flow](docs/diagrams/06-rollback-flow.svg)
+
 ---
 
 ## Concept : Par Périmètre (Predefined Perimeters)
 
-![Par Périmètre](docs/assets/wafi-react-perimeters.svg)
+![Par Périmètre](docs/diagrams/03-perimetric-policies.svg)
 
 Une **policy unique** se compile en **artefacts par périmètre** — chaque périmètre a ses règles, son scope, son déploiement :
 
@@ -69,11 +71,13 @@ Une **policy unique** se compile en **artefacts par périmètre** — chaque pé
 | `lab-dmz` | Edge | Challenge + observabilité | Edge JS challenge |
 | `workstations-vrf` | VRF | Lockdown + egress strict | nftables + Edge |
 
+![Survival Allowlist](docs/diagrams/05-survival-allowlist.svg)
+
 ---
 
 ## Compilation Multi-Cibles
 
-![Compilation Multi-Cibles](docs/assets/wafi-react-fanout.svg)
+![Compilation Multi-Cibles](docs/diagrams/04-fanout-sync.svg)
 
 Une **source unique** (Policy + Allowlist + Scopes + Rules) → **4 artefacts signés** :
 
@@ -130,7 +134,8 @@ wafi-react/
 │   ├── cli/              # @wafi/cli — wafi-ctl CLI (plan, deploy, rollback, status, keys)
 │   └── edge/             # @wafi/edge — Edge agent (RPZ sync, DoH/DoT, Edge challenge, metrics, health)
 ├── docs/
-│   └── assets/           # SVG diagrams (architecture, pipeline, perimeters, fanout, badges, logo)
+│   ├── assets/           # Badges, logo (badge-typecheck.svg, badge-build.svg, badge-tests.svg, badge-license.svg, wafi-react-lockup.svg)
+│   └── diagrams/         # Theme-agnostic architecture diagrams (01-06-*.svg)
 ├── .github/workflows/    # CI (typecheck, build, test)
 └── package.json          # pnpm workspace root
 ```
