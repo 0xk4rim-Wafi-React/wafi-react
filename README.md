@@ -9,7 +9,7 @@
 
 **Declarative DNS firewall with survival allowlist, signed manifests, and zero-downtime deployment.**
 
-> **Iron Dome** Blue Teaming — Perimetric DNS blocking (RPZ), egress IP & edge enforcement, DoH/DoT anti-bypass, dry-run + human validation + TTL-bound rollback.
+> **Iron Dome** Blue Teaming - Perimetric DNS blocking (RPZ), egress IP & edge enforcement, DoH/DoT anti-bypass, dry-run + human validation + TTL-bound rollback.
 
 ---
 
@@ -21,16 +21,16 @@ Wafi-React implements a **defense-in-depth** DNS firewall across four layers:
 
 | Layer | Responsibility | Technology |
 |-------|----------------|------------|
-| **1. DNS RPZ** | Response Policy Zones — malicious domain blocking (NXDOMAIN), survival allowlist enforcement | BIND / Knot / Unbound |
-| **2. Egress IP** | CIDR / GeoIP / nftables — malicious IP ranges, countries, cloud provider blocks | Linux nftables |
+| **1. DNS RPZ** | Response Policy Zones - malicious domain blocking (NXDOMAIN), survival allowlist enforcement | BIND / Knot / Unbound |
+| **2. Egress IP** | CIDR / GeoIP / nftables - malicious IP ranges, countries, cloud provider blocks | Linux nftables |
 | **3. Edge** | Challenge / Lockdown modes, DoH (443) / DoT (853) blocking, JS challenge page | Cloudflare Worker / NGINX / custom |
-| **4. Policy Engine** | Source of truth — predefined perimeters, multi-target compilation, signed manifests | Fastify API + PostgreSQL |
+| **4. Policy Engine** | Source of truth - predefined perimeters, multi-target compilation, signed manifests | Fastify API + PostgreSQL |
 
 **Key guarantees:**
-- **Survival allowlist** enforced at Layer 1 (DNS RPZ) — auth, NTP, monitoring, payment domains never blocked
-- **TTL-bound deployments** — auto-rollback on expiry
-- **Signed manifests (JWS)** — agents verify `/well-known/jwks.json` before applying
-- **Instant rollback** — WebAuthn + typed keyword "ROLLBACK" → revert to N-1 in seconds
+- **Survival allowlist** enforced at Layer 1 (DNS RPZ) - auth, NTP, monitoring, payment domains never blocked
+- **TTL-bound deployments** - auto-rollback on expiry
+- **Signed manifests (JWS)** - agents verify `/well-known/jwks.json` before applying
+- **Instant rollback** - WebAuthn + typed keyword "ROLLBACK" → revert to N-1 in seconds
 
 ---
 
@@ -46,7 +46,7 @@ DRAFT → PLAN_FIGE → CANARY → ACTIVE
 
 | Étape | Description | Garde |
 |-------|-------------|-------|
-| **Draft** | Édition politique (YAML/JSON/Console) | — |
+| **Draft** | Édition politique (YAML/JSON/Console) | - |
 | **Dry-run / Plan** | Compilation + diff + validation auto (survival allowlist, TTL, scopes/rules cohérence) | Auto-validation |
 | **Human Review** | Approbateur valide le plan via Console UI (diff visuel, métriques estimées) | Approver required |
 | **Finalize** | Signature JWS du manifest, création révision immuable | Signed |
@@ -62,7 +62,7 @@ DRAFT → PLAN_FIGE → CANARY → ACTIVE
 
 ![Par Périmètre](docs/diagrams/03-perimetric-policies.svg)
 
-Une **policy unique** se compile en **artefacts par périmètre** — chaque périmètre a ses règles, son scope, son déploiement :
+Une **policy unique** se compile en **artefacts par périmètre** - chaque périmètre a ses règles, son scope, son déploiement :
 
 | Périmètre | Type | Règles typiques | Cible |
 |-----------|------|-----------------|-------|
@@ -88,7 +88,7 @@ Une **source unique** (Policy + Allowlist + Scopes + Rules) → **4 artefacts si
 | **Cloudflare Worker** | JS + `wrangler.toml` + `manifest.json` | Edge DoH/DoT block + JS challenge |
 | **NGINX config** | `map` blocks + `stream` | TLS termination + RPZ mirror |
 
-Chaque artefact porte un **hash déterministe** et un **manifest JWS signé** — vérification d'intégrité avant application.
+Chaque artefact porte un **hash déterministe** et un **manifest JWS signé** - vérification d'intégrité avant application.
 
 ---
 
@@ -128,11 +128,11 @@ wafi-react/
 ├── apps/
 │   └── console/          # React admin console (Dashboard, Policies, Deploy Cockpit, Allowlist, Audit)
 ├── packages/
-│   ├── core/             # @wafi/core — Types, validation, hashing, diff, manifest signing
-│   ├── sdk/              # @wafi/sdk — Client SDK (manifest fetch, metrics push, JWS verify)
-│   ├── api/              # @wafi/api — Fastify REST API (policies, revisions, allowlist, audit, JWKS)
-│   ├── cli/              # @wafi/cli — wafi-ctl CLI (plan, deploy, rollback, status, keys)
-│   └── edge/             # @wafi/edge — Edge agent (RPZ sync, DoH/DoT, Edge challenge, metrics, health)
+│   ├── core/             # @wafi/core - Types, validation, hashing, diff, manifest signing
+│   ├── sdk/              # @wafi/sdk - Client SDK (manifest fetch, metrics push, JWS verify)
+│   ├── api/              # @wafi/api - Fastify REST API (policies, revisions, allowlist, audit, JWKS)
+│   ├── cli/              # @wafi/cli - wafi-ctl CLI (plan, deploy, rollback, status, keys)
+│   └── edge/             # @wafi/edge - Edge agent (RPZ sync, DoH/DoT, Edge challenge, metrics, health)
 ├── docs/
 │   ├── assets/           # Badges, logo (badge-typecheck.svg, badge-build.svg, badge-tests.svg, badge-license.svg, wafi-react-lockup.svg)
 │   └── diagrams/         # Theme-agnostic architecture diagrams (01-06-*.svg)
@@ -155,7 +155,7 @@ wafi-react/
 
 ## License
 
-Proprietary — see [LICENSE](LICENSE).
+Proprietary - see [LICENSE](LICENSE).
 
 ---
 

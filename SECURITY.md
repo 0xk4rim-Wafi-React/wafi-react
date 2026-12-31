@@ -44,12 +44,12 @@ Only the **latest main branch** receives security fixes. No LTS branches.
 
 ## Security Architecture Highlights
 
-- **Signed manifests (JWS)** — Agents verify control plane signatures via JWKS before applying policy
-- **WebAuthn rollback** — Double-confirmation (hardware credential + typed keyword) for any rollback
-- **Survival allowlist** — Critical infrastructure domains (DNS, NTP, monitoring, payment) never blocked
-- **RBAC** — `viewer` | `operator` | `approver` | `admin` with least-privilege guards
-- **Immutable audit log** — All state-changing actions recorded
-- **Key rotation** — 24h grace period, automatic JWKS update
+- **Signed manifests (JWS)** - Agents verify control plane signatures via JWKS before applying policy
+- **WebAuthn rollback** - Double-confirmation (hardware credential + typed keyword) for any rollback
+- **Survival allowlist** - Critical infrastructure domains (DNS, NTP, monitoring, payment) never blocked
+- **RBAC** - `viewer` | `operator` | `approver` | `admin` with least-privilege guards
+- **Immutable audit log** - All state-changing actions recorded
+- **Key rotation** - 24h grace period, automatic JWKS update
 
 ---
 

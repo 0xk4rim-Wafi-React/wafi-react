@@ -104,10 +104,10 @@ export function Audit() {
                     </span>
                   </td>
                   <td className="p-4 text-sm font-mono text-muted">
-                    {entry.revisionId ? entry.revisionId.slice(0, 12) + '...' : '—'}
+                    {entry.revisionId ? entry.revisionId.slice(0, 12) + '...' : '-'}
                   </td>
                   <td className="p-4 text-sm text-secondary max-w-md">
-                    {entry.diff ? JSON.stringify(entry.diff).slice(0, 100) + '...' : entry.metadata ? JSON.stringify(entry.metadata).slice(0, 100) + '...' : '—'}
+                    {entry.diff ? JSON.stringify(entry.diff).slice(0, 100) + '...' : entry.metadata ? JSON.stringify(entry.metadata).slice(0, 100) + '...' : '-'}
                   </td>
                 </tr>
               ))

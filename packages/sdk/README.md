@@ -4,11 +4,11 @@ Client SDK for Wafi-React edge agents and integrations.
 
 ## Responsibilities
 
-- **Manifest fetch** — Retrieve signed JWS manifests from control plane
-- **JWS verification** — Verify manifest signatures via JWKS (`/well-known/jwks.json`)
-- **Metrics push** — Stream 1Hz metrics to API (SSE/HTTP)
-- **Allowlist cache** — Fast-path survival allowlist lookup (domain/CIDR/exact)
-- **Challenge verification** — Verify edge challenge tokens (PoW, CAPTCHA)
+- **Manifest fetch** - Retrieve signed JWS manifests from control plane
+- **JWS verification** - Verify manifest signatures via JWKS (`/well-known/jwks.json`)
+- **Metrics push** - Stream 1Hz metrics to API (SSE/HTTP)
+- **Allowlist cache** - Fast-path survival allowlist lookup (domain/CIDR/exact)
+- **Challenge verification** - Verify edge challenge tokens (PoW, CAPTCHA)
 
 ## Exports
 
