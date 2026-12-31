@@ -396,7 +396,7 @@ export function DeployCockpit() {
                 <circle cx="70" cy="70" r="44" className="gauge-inner" />
               </svg>
               <div className="gauge-readout">
-                <strong>{deployed ? formatDuration(remaining) : '—'}</strong>
+                <strong>{deployed ? formatDuration(remaining) : '--'}</strong>
                 <span>{deployed ? 'remaining' : 'not deployed'}</span>
               </div>
             </div>

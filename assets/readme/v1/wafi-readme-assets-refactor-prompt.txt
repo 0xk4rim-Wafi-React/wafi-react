@@ -1,4 +1,4 @@
-# WAFI README Assets — Complete Refactor Prompt
+# WAFI README Assets - Complete Refactor Prompt
 # =============================================
 # Role: Technical Art Director & Senior Brand Designer
 # Mission: Generate a full set of production-ready illustrations for the WAFI project README.md
@@ -13,7 +13,7 @@
 # =============================================
 # 1. VISUAL IDENTITY & ART DIRECTION
 # =============================================
-# Master Palette — Contextual Blue→Green Gradient (semantic, not decorative)
+# Master Palette - Contextual Blue→Green Gradient (semantic, not decorative)
 #
 # BLUE (Trust, Tech, Defense, Intel, Infra)
 #   Deep:      #0B1D3A
@@ -29,7 +29,7 @@
 #   Bright:    #14A832
 #   Vibrant:   #22D44A
 #
-# BLUE↔GREEN TRANSITION — ONLY on Purple Team / Chaining / Cross-impact assets
+# BLUE↔GREEN TRANSITION - ONLY on Purple Team / Chaining / Cross-impact assets
 #   (kill chain pivot, MITRE mapping overlap, purple loop, lateral movement)
 #   FORBIDDEN elsewhere.
 #
@@ -42,20 +42,20 @@
 #
 # Style: Flat 2.5D Isometric Technical (GitHub Octocat meets Stripe/Linear/Vercel)
 #   - Clean lines, soft drop shadows (4px, 12% opacity), 8px border radius, 8px grid
-#   - Stroke weights: 1.5px (structure), 1px (detail), 0.75px (micro-detail) — NO variable stroke
+#   - Stroke weights: 1.5px (structure), 1px (detail), 0.75px (micro-detail) - NO variable stroke
 #   - Typography (if any in-image): JetBrains Mono (code/terminal), Inter (UI/labels), Space Grotesk (titles)
 #       -> TEXT MUST BE VECTOR, NOT RASTERIZED
 #   - Language: English (UI), French (if FR-only project)
 #
 # Format: SVG (preferred) + PNG @2x & @3x (raster fallback)
-# Background: TRANSPARENT (SVG/PNG) — README handles light/dark theme via CSS variables
+# Background: TRANSPARENT (SVG/PNG) - README handles light/dark theme via CSS variables
 # Safe Padding: 24px on ALL sides (breathing room, prevents GitHub truncation)
 # Safe Zone: Content centered in 1:1 square OR 16:10 / 4:3 rectangle per asset (see table)
 #
 # =============================================
 # 2. EXHAUSTIVE ASSET LIST (README ONLY)
 # =============================================
-# ⚠️ "Blue Teaming" logo is EXCLUDED — do not regenerate, do not modify.
+# ⚠️ "Blue Teaming" logo is EXCLUDED - do not regenerate, do not modify.
 #
 # | #  | Filename                    | Ratio  | Semantic Context          | Dominant Palette      | Visual Description (Internal Prompt)                                                                 |
 # |----|-----------------------------|--------|---------------------------|-----------------------|------------------------------------------------------------------------------------------------------|
@@ -77,7 +77,7 @@
 # | 16 | roadmap-timeline.svg        | 16:10  | Roadmap / Timeline        | Blue now + Green future | Quarterly: Now/Next/Later. Milestones: 🎯 release, 🛡️ hardening, ⚔️ red team, 🔬 research, 📚 docs. Version tags. |
 # | 17 | faq-illustration.svg        | 4:3    | FAQ / Support             | Light Blue + Green accent | Undraw-style: dev with "?" bubble, open docs, laptop, checklist. Friendly, professional, not cartoon. |
 # | 18 | license-badge.svg           | 1:1    | License (MIT/Apache)      | Blue neutral            | Shields.io style badge: "MIT License" or "Apache-2.0", JetBrains Mono, 4px radius, flat. |
-# | 19 | social-preview.png          | 1200x630 | Open Graph / Twitter Card | Hero adapted (raster only) | hero-banner cropped to 1200x630, "WAFI — Red/Blue/Purple Team Platform" centered, Blue Teaming logo top-right (provided separately), transparent BG → export PNG. |
+# | 19 | social-preview.png          | 1200x630 | Open Graph / Twitter Card | Hero adapted (raster only) | hero-banner cropped to 1200x630, "WAFI - Red/Blue/Purple Team Platform" centered, Blue Teaming logo top-right (provided separately), transparent BG → export PNG. |
 #
 # =============================================
 # 3. NON-NEGOTIABLE TECHNICAL CONSTRAINTS
@@ -246,7 +246,7 @@
 # Shields.io style badge: "MIT License" or "Apache-2.0", JetBrains Mono, 4px radius, flat, blue neutral, transparent BG, SVG --ar 1:1 --style raw --quality 2
 #
 # 19. social-preview.png
-# Hero banner cropped to 1200x630, "WAFI — Red/Blue/Purple Team Platform" centered, Blue Teaming logo placed top-right (provided separately), transparent BG → export PNG only --ar 1200:630 --style raw --quality 2
+# Hero banner cropped to 1200x630, "WAFI - Red/Blue/Purple Team Platform" centered, Blue Teaming logo placed top-right (provided separately), transparent BG → export PNG only --ar 1200:630 --style raw --quality 2
 #
 # =============================================
 # 7. FINAL PRE-DELIVERY CHECKLIST
@@ -254,12 +254,12 @@
 # [ ] 18 SVG + 1 PNG generated, named exactly per manifest.json
 # [ ] All pass xmllint --noout
 # [ ] All have viewBox + padding ≥ 24px
-# [ ] No hardcoded hex (except excluded logo) — CSS variables only
+# [ ] No hardcoded hex (except excluded logo) - CSS variables only
 # [ ] All < 150 KB (SVG) / 600 KB (PNG @3x)
 # [ ] svgo + oxipng passed
 # [ ] WCAG AA contrast validated (axe-core / pa11y)
 # [ ] manifest.json complete + README.md integration with copy-paste Markdown snippets
-# [ ] Visual test in actual README.md (GitHub light & dark mode) — ZERO truncation, ZERO overlap, ZERO defects
+# [ ] Visual test in actual README.md (GitHub light & dark mode) - ZERO truncation, ZERO overlap, ZERO defects
 #
 # =============================================
 # END OF PROMPT

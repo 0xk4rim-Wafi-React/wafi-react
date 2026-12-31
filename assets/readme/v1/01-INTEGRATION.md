@@ -1,4 +1,4 @@
-# WAFI — Guide d’intégration des assets
+# WAFI - Guide d’intégration des assets
 
 ## Périmètre
 Ce pack contient les assets visuels WAFI issus des 19 entrées du README de prompts : 18 SVG et 1 PNG social-preview.
@@ -12,7 +12,7 @@ Ce pack contient les assets visuels WAFI issus des 19 entrées du README de prom
 
 ## Exemple HTML
 ```html
-<img src="/assets/wafi/hero-banner.svg" alt="WAFI — Security operations platform">
+<img src="/assets/wafi/hero-banner.svg" alt="WAFI - Security operations platform">
 ```
 
 ## Exemple Open Graph

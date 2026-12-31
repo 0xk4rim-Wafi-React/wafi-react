@@ -1,4 +1,4 @@
-# WAFI — Référentiel des assets
+# WAFI - Référentiel des assets
 
 | Fichier | Format | Rôle |
 |---|---|---|

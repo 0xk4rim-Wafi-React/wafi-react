@@ -1,11 +1,11 @@
-# WAFI README — Image Generation Prompts Only
+# WAFI README - Image Generation Prompts Only
 # ============================================
 # Copy-paste each block directly into Midjourney / DALL-E 3 / Flux / Stable Diffusion XL
 # All prompts inherit global constraints: flat 2.5D isometric, 1.5px stroke, 8px grid, 24px safe padding,
 # transparent background, SVG vector output, no hardcoded hex (CSS variables only), WCAG AA contrast.
 # Blue↔Green gradient ONLY on purple-team assets (#6, #7). Excluded: "Blue Teaming" logo (do not generate).
 #
-# Palette reference (for prompting only — final SVG uses CSS variables):
+# Palette reference (for prompting only - final SVG uses CSS variables):
 # BLUE:  #0B1D3A → #143C6E → #1E5F9E → #2A8FD6 → #3BB5E6
 # GREEN: #052E16 → #0A4D1E → #0F6B26 → #14A832 → #22D44A
 #
@@ -69,8 +69,8 @@ Professional undraw-style: developer with question bubble, open docs, laptop, ch
 Shields.io style badge: "MIT License" or "Apache-2.0", JetBrains Mono, 4px radius, flat, blue neutral, transparent BG, SVG --ar 1:1 --style raw --quality 2
 
 # 19. social-preview.png (RASTER ONLY)
-Hero banner cropped to 1200x630, "WAFI — Red/Blue/Purple Team Platform" centered, Blue Teaming logo placed top-right (provided separately), transparent BG → export PNG only --ar 1200:630 --style raw --quality 2
+Hero banner cropped to 1200x630, "WAFI - Red/Blue/Purple Team Platform" centered, Blue Teaming logo placed top-right (provided separately), transparent BG → export PNG only --ar 1200:630 --style raw --quality 2
 
 # ============================================
-# END — 19 prompts, ready to generate
+# END - 19 prompts, ready to generate
 # ============================================

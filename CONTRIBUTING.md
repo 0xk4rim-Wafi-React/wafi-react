@@ -82,6 +82,11 @@ pnpm test
 
 La CI exécute ces 3 commandes - elles doivent passer en local avant PR.
 
+La CI vérifie aussi :
+- l'absence de tiret cadratin dans les fichiers versionnés et le dernier message de commit ;
+- l'absence de chemin local absolu ;
+- l'absence de fichier `.env` suivi par git.
+
 ## Structure du Monorepo
 
 ```

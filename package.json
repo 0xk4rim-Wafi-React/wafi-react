@@ -18,7 +18,8 @@
     "db:generate": "pnpm --filter=wafi-react-api run db:generate",
     "db:push": "pnpm --filter=wafi-react-api run db:push",
     "db:seed": "pnpm --filter=wafi-react-api run db:seed",
-    "db:studio": "pnpm --filter=wafi-react-api run db:studio"
+    "db:studio": "pnpm --filter=wafi-react-api run db:studio",
+    "check:hygiene": "bash scripts/check-hygiene.sh"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",

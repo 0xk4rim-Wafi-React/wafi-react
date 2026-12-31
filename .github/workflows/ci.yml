@@ -24,6 +24,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
+      - run: pnpm check:hygiene
       # Project references resolve through built declaration files.
       - run: pnpm build
       - run: pnpm typecheck

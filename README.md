@@ -23,6 +23,32 @@
 
 Wafi-React transforme une politique unique en artefacts d'application signés : zones RPZ, règles nftables, worker Cloudflare et configuration NGINX. Chaque artefact porte un hash déterministe et un manifeste JWS Ed25519 vérifiable via JWKS. Le déploiement passe par un canary, un promote global et un rollback borné par TTL.
 
+<p align="center">
+  <img src="https://img.shields.io/github/stars/0xk4rim-Wafi-React/wafi-react?style=flat-square&color=00e5c3&label=stars" alt="Stars">
+  <img src="https://img.shields.io/github/forks/0xk4rim-Wafi-React/wafi-react?style=flat-square&color=8b5cf6&label=forks" alt="Forks">
+  <img src="https://img.shields.io/github/issues/0xk4rim-Wafi-React/wafi-react?style=flat-square&color=ffb84d&label=issues" alt="Issues">
+  <img src="https://img.shields.io/github/issues-pr/0xk4rim-Wafi-React/wafi-react?style=flat-square&color=5b8cff&label=PRs" alt="PRs">
+  <img src="https://img.shields.io/github/contributors/0xk4rim-Wafi-React/wafi-react?style=flat-square&color=00e5c3&label=contributors" alt="Contributors">
+  <img src="https://img.shields.io/github/last-commit/0xk4rim-Wafi-React/wafi-react?style=flat-square&color=8b5cf6&label=last%20commit" alt="Last commit">
+  <img src="https://img.shields.io/github/repo-size/0xk4rim-Wafi-React/wafi-react?style=flat-square&color=00e5c3&label=repo%20size" alt="Repo size">
+  <img src="https://img.shields.io/github/commit-activity/m/0xk4rim-Wafi-React/wafi-react?style=flat-square&color=5b8cff&label=commits%2Fmonth" alt="Commit activity">
+  <img src="https://img.shields.io/github/languages/top/0xk4rim-Wafi-React/wafi-react?style=flat-square&color=3178c6&label=top%20language" alt="Top language">
+</p>
+
+## Sommaire
+
+| Section | Contenu |
+|---|---|
+| [Console 2027](#console-2027) | Design, interactions, cockpit |
+| [Design system](#design-system) | Tokens, typographie, rendu |
+| [Architecture](#architecture) | Couches, artefacts, allowlist |
+| [Stack](#stack) | Technologies |
+| [Démarrage local](#démarrage-local) | Installation, base, comptes |
+| [API](#api) | Routes |
+| [Sécurité](#sécurité) | Auth, RBAC, JWS |
+| [Tests et CI](#tests-et-ci) | Suite et workflows |
+| [Limites connues](#limites-connues) | État réel |
+
 ## Console 2027
 
 <p align="center">
@@ -47,6 +73,30 @@ L'interface est construite comme un produit, pas comme une démo :
 - Respect de `prefers-reduced-motion` sur les scènes, les transitions et les compteurs.
 - Captures réalisées avec le jeu de démonstration local.
 
+<p align="center">
+  <img src="https://github-readme-stats.vercel.app/api/pin/?username=0xk4rim-Wafi-React&repo=wafi-react&bg_color=05070f&title_color=00e5c3&text_color=a6b0c9&icon_color=8b5cf6&border_color=262b44&hide_border=false&show_owner=true" alt="Repository card">
+</p>
+
+> [!TIP]
+> `Ctrl+K` ou `Cmd+K` ouvre la palette de commandes : navigation, nouvelle policy, copie du JWKS et déconnexion.
+
+## Design system
+
+| Élément | Valeur |
+|---|---|
+| Accent | <img src="https://img.shields.io/badge/-00E5C3-00E5C3?style=flat-square" alt="00E5C3"> `#00E5C3` |
+| Secondaire | <img src="https://img.shields.io/badge/-8B5CF6-8B5CF6?style=flat-square" alt="8B5CF6"> `#8B5CF6` |
+| Fond | <img src="https://img.shields.io/badge/-05070F-05070F?style=flat-square" alt="05070F"> `#05070F` |
+| Surface | <img src="https://img.shields.io/badge/-10162A-10162A?style=flat-square" alt="10162A"> `#10162A` |
+| Texte | <img src="https://img.shields.io/badge/-EEF2FF-EEF2FF?style=flat-square" alt="EEF2FF"> `#EEF2FF` |
+| Alerte | <img src="https://img.shields.io/badge/-FF4D6D-FF4D6D?style=flat-square" alt="FF4D6D"> `#FF4D6D` |
+| Display | Space Grotesk, 300 à 700 |
+| Données | JetBrains Mono, 400 à 600 |
+| Rendu | WebGL2, DPR-aware, pause quand l'onglet est caché |
+| Mouvement | Motion 15, ressorts, respect de `prefers-reduced-motion` |
+| Navigation | View Transitions API, palette de commandes, rail repliable |
+| Effets | `color-mix`, `backdrop-filter`, gradients coniques, grain |
+
 ## Ce que fait Wafi-React
 
 | Couche | Rôle | Implémentation |
@@ -66,6 +116,14 @@ Une politique source se compile en quatre artefacts :
 | NGINX | map et stream | Terminaison TLS, miroir RPZ |
 
 Chaque artefact est hashé en SHA-256 et accompagné d'un manifeste JWS.
+
+### Architecture
+
+<p align="center">
+  <img src="docs/assets/readme/v2/architecture.webp" alt="Architecture Iron Dome" width="100%">
+</p>
+
+<p align="center"><sub>Une source de vérité, quatre artefacts signés, cinq points d'application</sub></p>
 
 ### Allowlist de survie
 
@@ -92,9 +150,33 @@ stateDiagram-v2
 ```
 
 <p align="center">
-  <img src="docs/diagrams/01-high-level-architecture.svg" alt="Architecture Iron Dome" width="49%">
-  <img src="docs/diagrams/02-deployment-pipeline.svg" alt="Pipeline de déploiement" width="49%">
+  <img src="docs/assets/readme/v2/deployment-pipeline.webp" alt="Pipeline de déploiement" width="100%">
 </p>
+
+<p align="center"><sub>Canary d'abord, gates d'approbation, TTL borné, rollback réversible</sub></p>
+
+### Cycle de vie
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as Console
+    participant A as API
+    participant D as PostgreSQL
+    participant S as Signer
+    participant E as Edge
+    C->>A: login scrypt
+    A-->>C: JWT 12h
+    C->>A: POST /policies
+    A->>D: brouillon
+    C->>A: POST /finalize
+    A->>S: signature du manifeste
+    S-->>A: JWS Ed25519
+    A->>D: révision et manifeste
+    E->>A: GET /manifest
+    A-->>E: JWS et règles
+    E->>E: vérification JWKS puis application
+```
 
 ## Stack
 
@@ -108,9 +190,21 @@ stateDiagram-v2
 | Edge | Agent TypeScript, sync RPZ, métriques, health |
 | Outillage | pnpm workspace, Vitest, GitHub Actions |
 
+<p align="center">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=05070f" alt="React">
+  <img src="https://img.shields.io/badge/Fastify-000000?style=for-the-badge&logo=fastify&logoColor=white" alt="Fastify">
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Motion-8B5CF6?style=for-the-badge" alt="Motion">
+  <img src="https://img.shields.io/badge/WebGL2-00E5C3?style=for-the-badge" alt="WebGL2">
+</p>
+
 ## Démarrage local
 
 **Prérequis** : Node (voir `.nvmrc`), pnpm 9+, PostgreSQL 15+ ou Docker.
+
+> [!IMPORTANT]
+> `packages/api/.env` est généré localement par `scripts/setup-env.sh`, ignoré par git et protégé en 0600. Ne jamais commiter de secret, de token ou de dump de base.
 
 ```bash
 git clone https://github.com/0xk4rim-Wafi-React/wafi-react.git
@@ -209,7 +303,8 @@ Swagger n'est pas exposé dans cette version.
 - `.env` généré localement, ignoré par git, permissions 0600.
 - Aucun secret, aucun log et aucune donnée locale n'est versionné.
 
-Le mot de passe de démonstration et les comptes seedés sont réservés au développement local.
+> [!WARNING]
+> Les comptes seedés et le mot de passe `admin123` sont réservés au développement local. Changez-les avant tout déploiement.
 
 ## Structure
 
@@ -239,9 +334,12 @@ pnpm typecheck
 pnpm build
 ```
 
-La suite couvre 122 tests : 107 core, 8 API, 7 edge. La CI construit le workspace avant le typecheck et les tests, car les imports de workspace passent par les fichiers `dist`.
+La suite couvre 122 tests : 107 core, 8 API, 7 edge. La CI construit le workspace avant le typecheck et les tests, car les imports de workspace passent par les fichiers `dist`. Elle vérifie aussi l'absence de tiret cadratin dans les fichiers et le dernier message de commit, de chemin local absolu et de fichier `.env` suivi par git.
 
 ## Limites connues
+
+> [!NOTE]
+> Cette version est une base de travail assumée. Les limites ci-dessous sont documentées, pas masquées.
 
 - Swagger et `/docs` ne sont pas exposés.
 - L'agent edge ne sait pas encore s'authentifier avec une clé API. Sans JWT, le sync allowlist renvoie 500 et `/ready` reste à 503. L'agent reste debout.
@@ -257,13 +355,21 @@ La suite couvre 122 tests : 107 core, 8 API, 7 edge. La CI construit le workspac
 
 ## Roadmap
 
-- Authentification des agents par clé API avec stockage haché.
-- Éditeur de policy complet dans la console.
-- WebAuthn de bout en bout pour le rollback.
-- Swagger et schémas OpenAPI.
-- Alignement du CLI sur les routes réelles.
-- OIDC et politique de rotation des secrets.
-- Tests d'intégration API et parcours complet canary vers rollback.
+<p align="left">
+  <img src="https://img.shields.io/badge/roadmap-4%2F11-00e5c3?style=flat-square" alt="Roadmap">
+</p>
+
+- [x] Console 2027 et design system
+- [x] Login scrypt, seed et RBAC
+- [x] Deploy Cockpit et télémétrie authentifiée
+- [x] Bootstrap local, compose et CI
+- [ ] Authentification des agents par clé API avec stockage haché
+- [ ] Éditeur de policy complet dans la console
+- [ ] WebAuthn de bout en bout pour le rollback
+- [ ] Swagger et schémas OpenAPI
+- [ ] Alignement du CLI sur les routes réelles
+- [ ] OIDC et politique de rotation des secrets
+- [ ] Tests d'intégration API et parcours complet canary vers rollback
 
 ## Contribuer et sécurité
 
@@ -271,5 +377,7 @@ Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour les branches, les commits et les ga
 Voir [SECURITY.md](SECURITY.md) pour la divulgation responsable.
 
 Licence propriétaire. Voir [LICENSE](LICENSE).
+
+<p align="center"><a href="#wafi-react">Retour en haut</a></p>
 
 <p align="center"><sub>Iron Dome · signed manifests · survival allowlist · zero downtime</sub></p>

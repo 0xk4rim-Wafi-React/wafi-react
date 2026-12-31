@@ -1,4 +1,4 @@
-WAFI-REACT — DOSSIER SVG
+WAFI-REACT - DOSSIER SVG
 11 fichiers vectoriels modifiables.
 
 Logos : lockup horizontal, marque seule, monochrome sombre, monochrome clair.
