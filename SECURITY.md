@@ -56,9 +56,3 @@ Only the **latest main branch** receives security fixes. No LTS branches.
 ## Scope
 
 This policy covers the Wafi-React monorepo (all packages). Dependencies are governed by their own security policies.
-
----
-
-## TODO
-
-> **Note** : Si une adresse email de sécurité dédiée (ex. `security@wafi.example`) doit être ajoutée ultérieurement, mettre à jour ce fichier et la page GitHub Security Advisories.
