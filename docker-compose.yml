@@ -1,3 +1,22 @@
+name: wafi-react
+
+# Local demo defaults. Override JWT_SECRET and signing keys for any shared deployment.
+x-api-environment: &api-environment
+  NODE_ENV: production
+  PORT: "3000"
+  HOST: 0.0.0.0
+  LOG_LEVEL: info
+  DATABASE_URL: postgresql://wafi:wafi@db:5432/wafi
+  JWT_SECRET: ${JWT_SECRET:-local-demo-only-change-me-please-32chars}
+  JWT_ISSUER: wafi-react
+  JWT_AUDIENCE: wafi-react-api
+  SIGNING_KEY_KID: wafi-1
+  SIGNING_PRIVATE_KEY: ${SIGNING_PRIVATE_KEY:-0000000000000000000000000000000000000000000000000000000000000000}
+  SIGNING_PUBLIC_KEY: ${SIGNING_PUBLIC_KEY:-0000000000000000000000000000000000000000000000000000000000000000}
+  KEY_ROTATION_GRACE_HOURS: "24"
+  CORS_ORIGIN: http://localhost:5173
+  API_BASE_URL: http://localhost:3000
+
 services:
   db:
     image: postgres:15
@@ -15,6 +34,46 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+    restart: unless-stopped
+
+  api:
+    image: wafi-react-api:local
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    command: ["sh", "-c", "cd packages/api && pnpm db:push && pnpm db:seed && cd /app && exec node packages/api/dist/index.js"]
+    environment: *api-environment
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    init: true
+    restart: unless-stopped
+
+  console:
+    image: wafi-react-console:local
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "5173:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:80/ >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
 
 volumes:
   wafi-pgdata:

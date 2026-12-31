@@ -33,15 +33,26 @@ Wafi-React transforme une politique unique en artefacts d'application signés : 
   <img src="https://img.shields.io/github/commit-activity/m/0xk4rim-Wafi-React/wafi-react?style=flat-square&color=5b8cff&label=commits%2Fmonth" alt="Commit activity">
 </p>
 
+## Démarrage express
+
+| Docker | Local | Codespaces |
+|---|---|---|
+| <a href="#docker"><img src="https://img.shields.io/badge/docker%20compose-up%20--build-00e5c3?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"></a> | <a href="#local"><img src="https://img.shields.io/badge/local-pnpm%20bootstrap%20then%20start-8b5cf6?style=for-the-badge&logo=pnpm&logoColor=white" alt="Local"></a> | <a href="https://codespaces.new/0xk4rim-Wafi-React/wafi-react"><img src="https://img.shields.io/badge/Open%20in-Codespaces-181717?style=for-the-badge&logo=github&logoColor=white" alt="Codespaces"></a> |
+| `docker compose up --build` | `pnpm bootstrap`<br>`pnpm start` | un clic, zéro installation |
+| http://localhost:5173 | http://localhost:5173 | port transféré |
+
+**Login** : `admin@demo.local` / `admin123`.
+
 ## Sommaire
 
 | Section | Contenu |
 |---|---|
+| [Démarrage express](#démarrage-express) | Docker, local, Codespaces |
 | [Console 2027](#console-2027) | Design, interactions, cockpit |
 | [Design system](#design-system) | Tokens, typographie, rendu |
 | [Architecture](#architecture) | Couches, artefacts, allowlist |
 | [Stack](#stack) | Technologies |
-| [Démarrage local](#démarrage-local) | Installation, base, comptes |
+| [Installation](#installation) | Docker, local, Codespaces, diagnostic |
 | [API](#api) | Routes |
 | [Sécurité](#sécurité) | Auth, RBAC, JWS |
 | [Tests et CI](#tests-et-ci) | Suite et workflows |
@@ -186,6 +197,7 @@ sequenceDiagram
 | Auth | scrypt N=65536, JWT HS256 12h, rate limit par route |
 | Manifestes | JWS Ed25519, JWKS public, clés stockées en base |
 | Edge | Agent TypeScript, sync RPZ, métriques, health |
+| Installation | pnpm bootstrap, pnpm start, pnpm diagnose, Docker Compose, devcontainer |
 | Outillage | pnpm workspace, Vitest, GitHub Actions |
 
 <p align="center">
@@ -197,37 +209,71 @@ sequenceDiagram
   <img src="https://img.shields.io/badge/WebGL2-00E5C3?style=for-the-badge" alt="WebGL2">
 </p>
 
-## Démarrage local
+## Installation
 
-**Prérequis** : Node (voir `.nvmrc`), pnpm 9+, PostgreSQL 15+ ou Docker.
+### Docker
 
-> [!IMPORTANT]
-> `packages/api/.env` est généré localement par `scripts/setup-env.sh`, ignoré par git et protégé en 0600. Ne jamais commiter de secret, de token ou de dump de base.
+```bash
+docker compose up --build
+```
+
+Ouvrir http://localhost:5173. Le compose construit l'API, applique le schéma, seed la démo, démarre PostgreSQL et sert la console via NGINX.
+
+```bash
+docker compose down
+```
+
+Les secrets par défaut sont réservés à la démo locale. Surcharger avec `JWT_SECRET`, `SIGNING_PRIVATE_KEY` et `SIGNING_PUBLIC_KEY`, ou avec un fichier `.env` à la racine.
+
+### Local
+
+Prérequis : Node 20+ (voir `.nvmrc`), pnpm 9+, PostgreSQL 15+ ou Docker.
+
+```bash
+git clone https://github.com/0xk4rim-Wafi-React/wafi-react.git
+cd wafi-react
+pnpm bootstrap
+pnpm start
+```
+
+`pnpm bootstrap` installe les dépendances, génère `packages/api/.env`, démarre PostgreSQL via Docker si disponible, applique le schéma et seed la démo. `pnpm start` lance l'API et la console ensemble, attend les health checks et ouvre le navigateur.
+
+Options utiles :
+
+```bash
+pnpm bootstrap --db-url postgresql://user:pass@host:5432/db
+pnpm bootstrap --no-docker
+pnpm bootstrap --no-seed
+pnpm bootstrap --reset-env
+pnpm start --edge
+pnpm start --api-only
+pnpm start --console-only
+```
+
+`pnpm diagnose` vérifie Node, pnpm, Docker, `.env`, PostgreSQL, les ports et les services.
+
+<details>
+<summary>Installation manuelle</summary>
 
 ```bash
 git clone https://github.com/0xk4rim-Wafi-React/wafi-react.git
 cd wafi-react
 pnpm install --frozen-lockfile
-
-# 1. Variables locales, jamais commitées
 ./scripts/setup-env.sh
-
-# 2. Base de données
 docker compose up -d --wait db
 pnpm db:push
 pnpm db:seed
-
-# 3. Vérification
 pnpm build
 pnpm typecheck
 pnpm test
-
-# 4. Services
-pnpm dev:api       # http://localhost:3000
-pnpm dev:console   # http://localhost:5173
+pnpm dev:api
+pnpm dev:console
 ```
+</details>
 
-Sans Docker, créer un rôle et une base PostgreSQL 15+ équivalents et conserver la même `DATABASE_URL` dans `packages/api/.env`.
+### Codespaces
+
+[Ouvrir dans Codespaces](https://codespaces.new/0xk4rim-Wafi-React/wafi-react). Le devcontainer installe pnpm, les dépendances, PostgreSQL, le schéma et le seed. La stack démarre en arrière-plan, les ports 3000, 5173 et 9090 sont transférés.
 
 ### Comptes de démonstration
 
@@ -316,11 +362,18 @@ wafi-react/
 │   ├── sdk/              # SDK client et edge
 │   ├── cli/              # wafi-ctl
 │   └── edge/             # Agent RPZ, métriques, allowlist, health
-├── docs/
-│   ├── assets/           # Logo, visuels de marque
-│   └── diagrams/         # Schémas d'architecture
-├── scripts/setup-env.sh  # Génération du .env local
-├── docker-compose.yml    # PostgreSQL 15
+├── scripts/
+│   ├── setup.mjs         # Bootstrap one-command
+│   ├── start.mjs         # Superviseur API et console
+│   ├── doctor.mjs        # Diagnostic local
+│   ├── check-hygiene.sh  # Garde typographique et secrets
+│   └── setup-env.sh      # Génération manuelle du .env
+├── deploy/nginx.conf     # SPA et proxy API
+├── Dockerfile.api        # Image API et migration
+├── Dockerfile.web        # Image console NGINX
+├── docker-compose.yml    # Stack complète
+├── .devcontainer/        # Codespaces et VS Code
+├── docs/                 # Visuels et schémas
 └── .github/workflows/    # CI
 ```
 
@@ -332,7 +385,7 @@ pnpm typecheck
 pnpm build
 ```
 
-La suite couvre 122 tests : 107 core, 8 API, 7 edge. La CI construit le workspace avant le typecheck et les tests, car les imports de workspace passent par les fichiers `dist`. Elle vérifie aussi l'absence de tiret cadratin dans les fichiers et le dernier message de commit, de chemin local absolu et de fichier `.env` suivi par git.
+La suite couvre 122 tests : 107 core, 8 API, 7 edge. La CI construit le workspace avant le typecheck et les tests, car les imports de workspace passent par les fichiers `dist`. Un job Install smoke démarre PostgreSQL, exécute `pnpm bootstrap`, vérifie la santé de l'API et un login réel. Un job Docker construit les images et teste le login via le proxy de la console. La CI vérifie aussi l'absence de tiret cadratin dans les fichiers et les messages de commit, de chemin local absolu et de fichier `.env` suivi par git.
 
 ## Limites connues
 
@@ -354,13 +407,15 @@ La suite couvre 122 tests : 107 core, 8 API, 7 edge. La CI construit le workspac
 ## Roadmap
 
 <p align="left">
-  <img src="https://img.shields.io/badge/roadmap-4%2F11-00e5c3?style=flat-square" alt="Roadmap">
+  <img src="https://img.shields.io/badge/roadmap-6%2F13-00e5c3?style=flat-square" alt="Roadmap">
 </p>
 
 - [x] Console 2027 et design system
 - [x] Login scrypt, seed et RBAC
 - [x] Deploy Cockpit et télémétrie authentifiée
-- [x] Bootstrap local, compose et CI
+- [x] Bootstrap one-command, superviseur et diagnostic
+- [x] Docker Compose complet et devcontainer Codespaces
+- [x] CI, garde typographique et smoke install
 - [ ] Authentification des agents par clé API avec stockage haché
 - [ ] Éditeur de policy complet dans la console
 - [ ] WebAuthn de bout en bout pour le rollback
