@@ -11,7 +11,6 @@
   <img src="https://img.shields.io/badge/fastify-4-000000?style=flat-square&logo=fastify" alt="Fastify">
   <img src="https://img.shields.io/badge/motion-15-8b5cf6?style=flat-square" alt="Motion">
   <img src="https://img.shields.io/badge/WebGL2-shader-00e5c3?style=flat-square" alt="WebGL2">
-  <img src="https://img.shields.io/badge/PostgreSQL-15+-4169e1?style=flat-square&logo=postgresql" alt="PostgreSQL">
 </p>
 
 <h1 align="center">Wafi-React</h1>
@@ -32,7 +31,6 @@ Wafi-React transforme une politique unique en artefacts d'application signés : 
   <img src="https://img.shields.io/github/last-commit/0xk4rim-Wafi-React/wafi-react?style=flat-square&color=8b5cf6&label=last%20commit" alt="Last commit">
   <img src="https://img.shields.io/github/repo-size/0xk4rim-Wafi-React/wafi-react?style=flat-square&color=00e5c3&label=repo%20size" alt="Repo size">
   <img src="https://img.shields.io/github/commit-activity/m/0xk4rim-Wafi-React/wafi-react?style=flat-square&color=5b8cff&label=commits%2Fmonth" alt="Commit activity">
-  <img src="https://img.shields.io/github/languages/top/0xk4rim-Wafi-React/wafi-react?style=flat-square&color=3178c6&label=top%20language" alt="Top language">
 </p>
 
 ## Sommaire
